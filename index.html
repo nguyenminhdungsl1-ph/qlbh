@@ -335,6 +335,7 @@ input,select,textarea{border-radius:12px}
 .fly .top1 .bk img{height:40px;width:auto;vertical-align:middle;margin-right:12px}
 .fly .ct{border-radius:14px}
 .fly .ct .clg{height:34px;width:auto;display:block;margin-left:auto}
+.cusrow{display:flex;gap:8px;margin-top:6px}.cusrow select,.cusrow input{margin:0}.cusrow select{flex:0 0 88px}.cusrow input{flex:1;min-width:0}.cusrow select[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -410,10 +411,15 @@ input,select,textarea{border-radius:12px}
     <label class="l">Loại sản phẩm tiền gửi<select id="dPick"></select></label>
     <label class="l" id="dPNameL" hidden>Tên sản phẩm (tự nhập)<input id="dPName" data-k="dep.pname" autocomplete="off" placeholder="Vd: Tiết kiệm bậc thang"></label>
     <label class="l">Số tiền gửi (đ)<input id="dAmt" data-k="dep.amount" data-t="m" inputmode="numeric"><em id="dAmtW"></em></label>
-    <label class="l"><span id="dTermL">Thời gian gửi (tháng)</span><input id="dTermI" data-k="dep.term" data-t="n" inputmode="numeric"><em id="dTermW"></em></label>
+    <label class="l" id="dUnitL">Kỳ hạn tính theo<select id="dUnit" data-k="dep.unit"><option value="m">Tháng</option><option value="d">Ngày (kỳ hạn lẻ ngày)</option></select></label>
+    <label class="l" id="dTermBox"><span id="dTermL">Thời gian gửi (tháng)</span><input id="dTermI" data-k="dep.term" data-t="n" inputmode="numeric"><em id="dTermW"></em></label>
+    <label class="l" id="dDaysL" hidden>Kỳ hạn (ngày)<input id="dDays" data-k="dep.days" data-t="n" inputmode="numeric"><em id="dDaysW"></em></label>
+    <label class="l" id="dDateL">Ngày gửi<input id="dDate" type="date" data-k="dep.date"></label>
     <label class="l">Lãi suất áp dụng<select id="dRateM" data-k="dep.rateM"></select></label>
     <label class="l" id="dRateL" hidden>Lãi suất nhập tay (%/năm)<input id="dRate" data-k="dep.rate" data-t="p" inputmode="decimal"></label>
-    <label class="l">Phương thức nhận lãi<select id="dPay" data-k="dep.pay"><option value="end">Cuối kỳ</option><option value="monthly">Hàng tháng</option></select></label>
+    <label class="l">Phương thức nhận lãi<select id="dPay" data-k="dep.pay"><option value="end">Cuối kỳ</option><option value="monthly">Định kỳ</option><option value="pre">Trả trước (đầu kỳ)</option></select></label>
+    <label class="l" id="dIpfL" hidden>Định kỳ trả lãi<select id="dIpf" data-k="dep.ipf" data-t="n"></select></label>
+    <label class="l" id="dPreL"><span id="dPreT">Lãi suất cuối kỳ (%/năm)</span><input id="dPre" readonly tabindex="-1"><em id="dPreW"></em></label>
     <label class="l">Rút trước hạn<select id="dEarly" data-k="dep.early"><option value="yes">Được rút trước hạn</option><option value="no">Không được rút trước hạn</option></select></label>
    </div>
   </div></details>
@@ -485,15 +491,17 @@ input,select,textarea{border-radius:12px}
    <div id="tiers"></div>
    <div class="btns" style="margin-top:0"><button class="btn" id="addTier" type="button">+ Thêm giai đoạn</button></div>
    <div class="g" style="margin-top:14px">
-    <label class="l">Lãi suất cơ sở<select id="baseRef" data-k="loan.baseRef"></select></label>
-    <label class="l" id="baseNumL"><span id="baseNL">Lãi suất cơ sở (%/năm)</span><input id="base" data-k="base" data-t="p" inputmode="decimal"></label>
+    <label class="l">Lãi suất tham chiếu<select id="baseRef" data-k="loan.baseRef"></select></label>
+    <label class="l" id="baseNumL"><span id="baseNL">Lãi suất tham chiếu (%/năm)</span><input id="base" data-k="base" data-t="p" inputmode="decimal"></label>
     <label class="l">Biên độ (%/năm)<input id="margin" data-k="margin" data-t="p" inputmode="decimal"></label>
    </div>
    <p class="hint" id="floatTxt"></p>
   </div></details>
   <details class="acc"><summary><b>Phí trước khi giải ngân (dự kiến)</b><span id="lsFee"></span></summary><div class="in">
-   <p class="hint" style="margin:0 0 10px">Gồm sản phẩm kèm theo (bảo hiểm khoản vay, bảo hiểm nhân thọ hoặc tài khoản số đẹp), công chứng, đăng ký giao dịch bảo đảm, thẩm định tài sản và phí khác.</p>
+   <p class="hint" style="margin:0 0 10px">Số dư CASA tự tính bằng số tiền trả hàng tháng cao nhất của kỳ điều chỉnh, tối thiểu 10 triệu đồng, làm tròn lên hàng triệu; số dư này không tính vào chi phí. Phí gồm sản phẩm kèm theo (bảo hiểm khoản vay, bảo hiểm nhân thọ hoặc tài khoản số đẹp), công chứng, đăng ký giao dịch bảo đảm, thẩm định tài sản và phí khác.</p>
    <div class="g">
+    <label class="l">Số dư CASA duy trì<select id="casaMode" data-k="fee.casaMode"><option value="auto">Tự tính theo kỳ trả cao nhất</option><option value="manual">Nhập tay</option><option value="off">Không áp dụng</option></select></label>
+    <label class="l" id="casaL"><span id="casaT">Số dư CASA (đ)</span><input id="casa" data-k="fee.casa" data-t="m" inputmode="numeric"><em id="casaTxt"></em></label>
     <label class="l">Sản phẩm kèm theo<select id="insType" data-k="fee.insType"><option value="loan">Bảo hiểm khoản vay</option><option value="life">Bảo hiểm nhân thọ</option><option value="acc">Tài khoản số đẹp</option></select></label>
     <label class="l" id="insLoanL"><span id="insLoanT">Bảo hiểm khoản vay dự kiến (%)</span><input id="insLoan" data-k="fee.insLoan" data-t="p" inputmode="decimal"></label>
     <label class="l" id="accFeeL" hidden>Phí tài khoản số đẹp dự kiến (đ)<input id="accFee" data-k="fee.accFee" data-t="m" inputmode="numeric"></label>
@@ -614,7 +622,7 @@ input,select,textarea{border-radius:12px}
 <!-- ================= KHÁCH HÀNG ĐÃ LƯU ================= -->
 <div class="view" id="v-saved"><div class="wrap ttl">
  <div class="cusbox ccard">
-  <label class="l" id="cusNameL">Khách hàng đang tư vấn<input id="cusName" data-k="cus.name" autocomplete="off" placeholder="Họ tên khách hàng" enterkeyhint="go"></label>
+  <label class="l" id="cusNameL">Khách hàng đang tư vấn<span class="cusrow"><select id="cusSal" aria-label="Danh xưng"><option>Ông</option><option>Bà</option></select><input id="cusName" autocomplete="off" placeholder="Họ tên khách hàng" enterkeyhint="go"></span></label>
   <div class="l" style="display:flex;align-items:flex-end"><button class="btn y" type="button" id="newCus" style="width:100%">+ Thêm khách hàng mới</button></div>
   <p class="svst" id="svSt" hidden></p>
  </div>
@@ -680,9 +688,9 @@ input,select,textarea{border-radius:12px}
  </div></details>
  <details class="acc" open><summary><b>Ngân hàng và cán bộ tư vấn</b><span id="ssOff"></span></summary><div class="in"><div class="g">
   <label class="l">Tên ngân hàng<input id="oBank" data-k="off.bank"></label>
-  <label class="l">Chi nhánh / Phòng giao dịch<input id="oBranch" data-k="off.branch"></label>
+  <label class="l">Phòng / Chi nhánh (tên đầy đủ)<input id="oBranch" data-k="off.branch" placeholder="Vd: Phòng Khách hàng cá nhân"></label>
   <label class="l">Họ tên cán bộ<input id="oName" data-k="off.name"></label>
-  <label class="l">Chức danh<input id="oTitle" data-k="off.title"></label>
+  <label class="l">Chức danh (tên đầy đủ)<input id="oTitle" data-k="off.title" placeholder="Vd: Chuyên viên quan hệ khách hàng"></label>
   <label class="l">Điện thoại<input id="oPhone" data-k="off.phone" inputmode="tel"></label>
   <label class="l">Email<input id="oEmail" data-k="off.email" inputmode="email"></label>
   <label class="l">Màu chính trên tài liệu<input id="oColor" type="color" data-k="off.color"><em id="oColorW"></em></label>
@@ -971,7 +979,7 @@ function applyLoanV2(p){const v=LOANV2[p.id];if(!v)return;Object.assign(p,{name:
 PRODUCTS.forEach(applyLoanV2);{const i=PRODUCTS.findIndex(p=>p.id==='khac');PRODUCTS.splice(i<0?PRODUCTS.length:i,0,{...DUHOC,v2:1})}
 const OLDM={nha:3.5,oto:4,tieudung:4.5,tinchap:6,camco:2,kd:3,khac:4};
 function ensureLoans(){if(!S.m5){S.products.forEach(p=>{p.method='equal';if(Array.isArray(p.rates)&&p.rates.length>1)p.rates=p.rates.slice(0,1)});S.loan.method='equal';S.loan.basis='act365';if(S.rates.length>1)S.rates=S.rates.slice(0,1);S.m5=1}
- const br=S.loan.baseRef||'';if(br==='txt')S.loan.baseRef='base';else if(br.startsWith('dep:')&&!['dep:6','dep:12','dep:36'].includes(br))S.loan.baseRef='';
+ const br=S.loan.baseRef||'';if(br==='txt')S.loan.baseRef='base';else if(br==='dep:36')S.loan.baseRef='dep:24';else if(br.startsWith('dep:')&&!['dep:6','dep:12','dep:24'].includes(br))S.loan.baseRef='';
  if(![1,3].includes(+S.loan.ipf))S.loan.ipf=+S.loan.ipf>3?3:1;
  if(!S.m4){S.products.forEach(p=>{if(OLDM[p.id]!=null&&+p.margin===OLDM[p.id])p.margin=4});if(OLDM[S.pid]!=null&&+S.margin===OLDM[S.pid])S.margin=4;S.m4=1}if(!S.products.some(p=>p.v2)||S.products.some(p=>LOANV2[p.id]&&!p.v2)){S.products.forEach(p=>{if(!p.v2)applyLoanV2(p)});if(!S.products.some(p=>p.id==='duhoc')){const i=S.products.findIndex(p=>p.id==='khac');S.products.splice(i<0?S.products.length:i,0,cpo({...DUHOC,v2:1}))}S.products.forEach(p=>p.v2=1)}}
 let PURP={duhoc:'Chi phí du học',nha:'Mua nhà, đất để ở',oto:'Mua xe ô tô phục vụ đi lại',tieudung:'Tiêu dùng cá nhân',tinchap:'Tiêu dùng cá nhân',camco:'Bổ sung nhu cầu vốn ngắn hạn',kd:'Bổ sung vốn sản xuất kinh doanh',khac:''};
@@ -1079,20 +1087,20 @@ segCat();
 
 const DEF=()=>segDef({seg:SEG,view:'home',doc:'plan',sv:'m',note:'',
  off:{bank:'BIDV',branch:'Chi nhánh Bến Thành',name:'',title:'Chuyên viên khách hàng cá nhân',phone:'',email:'',color:'#026967',color2:'#fac94f',valid:15,dti:60},
- cus:{name:'Anh Trần Minh Khoa',phone:'0912 555 456'},
+ cus:{name:'Ông Trần Minh Khoa',phone:'0912 555 456'},
  plan:{dep:false,loan:false,card:false,other:false},picks:[],other:[],otpls:JSON.parse(JSON.stringify(OTPLS)),shAt:{},
- dep:{amount:500000000,months:12,goal:'grow',monthly:5000000,accMonths:24,flex:false,pid:'online',term:12,pname:'',rateM:'',rate:0,pay:'end',early:'yes'},
+ dep:{amount:500000000,months:12,goal:'grow',monthly:5000000,accMonths:24,flex:false,pid:'online',term:12,pname:'',rateM:'',rate:0,pay:'end',early:'yes',unit:'m',days:0,date:'',ipf:1},
  drates:JSON.parse(JSON.stringify(DRATES)),dprods:JSON.parse(JSON.stringify(DPRODS)),
  card:{kind:'credit',income:25000000,spend:8000000,needs:{cash:true},revolve:10000000,pid:'',limit:0,feeM:'',promo:'',fCard:''},cards:JSON.parse(JSON.stringify(ALLCARDS)),
  need:{income:40000000,debt:0},
  products:JSON.parse(JSON.stringify(PRODUCTS)),pid:'nha',
  loan:{amount:1400000000,asset:2000000000,months:240,date:today(),method:'equal',grace:0,pf:1,ipf:1,baseRef:'',baseTxt:'',basis:'act365',purpose:'Mua căn hộ để ở'},
  rates:[{m:12,r:6.5}],base:5.5,margin:4,
- fee:{insType:'loan',accFee:0,insLoan:0.3,insLoanMode:'yearly',insAsset:0.08,notaryAuto:true,notary:0,registry:80000,appraisal:1000000,other:[]},
+ fee:{casaMode:'auto',casa:0,insType:'acc',accFee:0,insLoan:0.3,insLoanMode:'yearly',insAsset:0.08,notaryAuto:true,notary:0,registry:80000,appraisal:1000000,other:[]},
  prepay:[3,2,1,0.5,0],ppMonth:36});
 function segDef(d){if(!isDN())return d;const p=DN_PRODUCTS[0];d.m4=1;d.m5=1;d.off.title='Chuyên viên khách hàng doanh nghiệp';d.cus={name:'Công ty TNHH Thương mại Minh Phát',phone:'028 3822 5566'};
  d.dep={...d.dep,amount:3000000000,months:6,goal:'grow',pid:'dn_ckh',term:6};d.card={...d.card,income:3000000000,spend:150000000,needs:{cash:true},revolve:0};d.need={income:1200000000,debt:0};d.off.dti=80;
- d.pid=p.id;d.loan={...d.loan,amount:5000000000,asset:8000000000,months:p.months,method:p.method,purpose:p.purpose};d.rates=cpo(p.rates);d.base=p.base;d.margin=p.margin;d.fee={...d.fee,insType:'loan',insLoan:0,insAsset:p.insAsset,appraisal:p.appraisal,registry:p.registry};d.prepay=cpo(p.prepay);d.ppMonth=3;return d}
+ d.pid=p.id;d.loan={...d.loan,amount:5000000000,asset:8000000000,months:p.months,method:p.method,purpose:p.purpose};d.rates=cpo(p.rates);d.base=p.base;d.margin=p.margin;d.fee={...d.fee,insType:'acc',insLoan:0,insAsset:p.insAsset,appraisal:p.appraisal,registry:p.registry};d.prepay=cpo(p.prepay);d.ppMonth=3;return d}
 
 let S,R,D,C,dl=null;
 const prod=()=>S.products.find(p=>p.id===S.pid)||S.products[0];
@@ -1144,7 +1152,9 @@ function costs(rows){
  const npv=i=>{let s=0,f=1;for(let t=0;t<=n;t++){s+=cf[t]/f;f*=1+i}return s};
  let apr=0;
  if(P>0&&npv(0)<0){let lo=0,hi=.2;for(let k=0;k<80;k++){const m=(lo+hi)/2;if(npv(m)<0)lo=m;else hi=m}apr=(lo+hi)/2*1200}
- return {P,n,ins,pre,preT,insLater,notary,interest,insL,insA,fees,total:interest+fees,apr}}
+ return {P,n,ins,pre,preT,insLater,notary,interest,insL,insA,fees,total:interest+fees,apr,casa:casaCalc(rows),casaMax:casaMax(rows)}}
+function casaMax(rows){const tm=S.rates.reduce((a,t)=>a+Math.max(0,+t.m||0),0);let rs=rows.filter(r=>r.k>tm);if(!rs.length)rs=rows;if(S.loan.method==='bullet'&&rs.length>1&&rs[rs.length-1].k===rows.length)rs=rs.slice(0,-1);return rs.length?Math.max(...rs.map(r=>r.tot)):0}
+function casaCalc(rows){const F=S.fee,m=F.casaMode||'auto';if(m==='off')return 0;if(m==='manual')return Math.max(0,Math.round(+F.casa||0));const x=casaMax(rows);return Math.max(10e6,Math.ceil(x/1e6)*1e6)}
 function intByTier(){const g=[];R.rows.forEach(r=>{const t=R.tiers.find(t=>r.k>=t.from&&(!t.to||r.k<=t.to))||R.tiers[R.tiers.length-1];let o=g.find(x=>x.t===t);if(!o)g.push(o={t,int:0,a:r.k,b:r.k});o.int+=r.int;o.b=r.k});return g}
 const tierRange=o=>o.a===o.b?'Tháng '+o.a:'Tháng '+o.a+' – '+o.b;
 function prepayAt(rows,m){const n=rows.length;if(n<2)return null;m=Math.max(1,Math.min(n-1,Math.round(+m||1)));
@@ -1170,9 +1180,9 @@ const payTermTxt=()=>{const L=S.loan,G=+L.grace||0,pf=lpf(),ip=lipf();
  if(pf===ip&&!G)return 'Trả gốc và lãi '+frq(pf);
  return (G?'Ân hạn gốc '+ym(G)+', sau đó trả gốc '+frq(pf):'Trả gốc '+frq(pf))+'; trả lãi '+frq(ip)};
 const baseIsTxt=()=>!!S.loan.baseRef;
-const baseLabel=()=>{const r=S.loan.baseRef||'';if(r.startsWith('dep:'))return 'Lãi suất tiết kiệm '+r.slice(4)+' tháng trả lãi sau';if(r==='base'||r==='txt')return 'Lãi suất cơ sở';return pc(S.base)+'%'};
+const baseLabel=()=>{const r=S.loan.baseRef||'';if(r.startsWith('dep:'))return 'Lãi suất tiết kiệm '+r.slice(4)+' tháng trả lãi sau';if(r==='base'||r==='txt')return 'Lãi suất tham chiếu';return pc(S.base)+'%'};
 const adjTxt=()=>{const t=pc((+S.base||0)+(+S.margin||0));return baseIsTxt()?`${baseLabel()} + ${pc(S.margin)}%/năm (Hiện tại là ${pc(S.base)}% + ${pc(S.margin)}% = ${t}%/năm) (tham khảo)`:`${pc(S.base)}% + ${pc(S.margin)}%/năm = ${t}%/năm (tham khảo)`};
-const floatTxt=()=>baseIsTxt()?`${baseLabel()} + biên độ ${pc(S.margin)}%/năm (ước tính hiện tại ${pc(S.base)}% + ${pc(S.margin)}% = ${pc((+S.base||0)+(+S.margin||0))}%/năm)`:`lãi suất cơ sở ${pc(S.base)}% + biên độ ${pc(S.margin)}% = ${pc((+S.base||0)+(+S.margin||0))}%/năm`;
+const floatTxt=()=>baseIsTxt()?`${baseLabel()} + biên độ ${pc(S.margin)}%/năm (ước tính hiện tại ${pc(S.base)}% + ${pc(S.margin)}% = ${pc((+S.base||0)+(+S.margin||0))}%/năm)`:`lãi suất tham chiếu ${pc(S.base)}% + biên độ ${pc(S.margin)}% = ${pc((+S.base||0)+(+S.margin||0))}%/năm`;
 const firstPay=rows=>(rows.find(r=>r.tot>0)||rows[0]);
 function syncBase(){const r=S.loan.baseRef||'';if(r.startsWith('dep:')){const m=+r.slice(4);const x=(S.drates||[]).find(d=>+d.m===m);if(x)S.base=+x.r||0}}
 function capacity(rows){
@@ -1188,12 +1198,36 @@ const dTermTxt=p=>p.kind==='demand'?'':p.terms?String(p.terms).split(',').join('
 const dRateTxt=(p,r)=>p.kind==='fx'&&!r?'lãi suất theo biểu ngoại tệ':p2(r)+'%/năm';
 const CUSTD=()=>({id:'_c',kind:'term',name:(S.dep.pname||'').trim()||'Sản phẩm tiền gửi khác',adj:0,min:0,tmin:0,tmax:0,desc:'',cur:'VND'});
 const dprod=()=>S.dep.pid==='_c'?CUSTD():S.dprods.find(p=>p.id===S.dep.pid)||S.dprods[0];
-const depPayTxt=v=>v==='monthly'?'Hàng tháng':'Cuối kỳ';
+const depPayTxt=(v,k)=>v==='monthly'?((+k||1)===1?'Định kỳ hàng tháng':'Định kỳ '+k+' tháng/lần'):v==='pre'?'Trả trước (nhận lãi ngay khi gửi)':'Cuối kỳ';
+const rdn=x=>Math.floor((+x||0)*100+1e-7)/100;
+// Quy đổi lãi suất theo bảng tra cứu của Ngân hàng: 1 tháng = 30 ngày, 1 năm = 365 ngày, cắt bỏ phần lẻ sau 2 chữ số
+const bankPer=(r,T,k)=>{r=+r||0;T=+T||0;k=+k||1;return T>0&&k*30<T?rdn((Math.pow(r*T/36500+1,k*30/T)-1)/(30*k)*36500):r};
+const bankPre=(r,T)=>{r=+r||0;T=+T||0;return T>0?rdn(r*100/(100+r*T/365)):r};
+const preRate=(r,m)=>bankPre(r,(+m||0)*30);
+const depDays=(n,from)=>{const a=from||pdate(S.dep.date);return Math.round((addM(a,Math.round(+n||0))-a)/864e5)};
+const monthsIn=(a,days)=>{const b=new Date(a.getTime()+days*864e5);let m=0;while(m<600&&addM(a,m+1)<=b)m++;return m};
+const IPFS=[1,2,3,6,12];const ipfOk=T=>IPFS.filter(k=>k*30<T);
+const dTermS=x=>x.day?x.days+' ngày':ym(x.term);
+const perTxt=k=>(+k||1)===1?'tháng':(+k)+' tháng';
+const conv=(p,x)=>x.pay!=='end'&&!(x.pay==='monthly'&&p.kind==='monthly')&&Math.abs(x.rEff-x.r)>0.001;
+const rTag=x=>x.pay==='pre'?' trả trước':x.pay==='monthly'?' trả lãi định kỳ '+((x.k||1)===1?'hàng tháng':(x.k)+' tháng/lần'):' cuối kỳ';
+const monRate=(r,m,k)=>bankPer(r,(+m||0)*30,k||1);
 const depEarlyTxt=v=>v==='no'?'Không được rút trước hạn':'Được rút trước hạn';
 function setDepProd(id,term){S.dep.pid=id;const p=dprod();if(term)S.dep.term=term;else if(isTermK(p.kind))S.dep.term=bestTermP(p,+S.dep.months||12);S.dep.pay=p.kind==='monthly'?'monthly':'end';S.dep.early=/^(không|tất toán trước hạn hưởng lãi suất 0)/i.test(p.early||'')?'no':'yes';S.dep.rateM=''}
-function depX(p){const d=S.dep,base=depCalc(p,p.kind==='demand'?0:(+d.term||1));if(p.kind==='acc')return {...base,pay:'end',man:false};
- const man=d.rateM==='man',r=man?(+d.rate||0):base.r,A=+d.amount||0,term=p.kind==='demand'?base.term:Math.max(1,+d.term||1),int=Math.round(A*r/100*term/12),pay=d.pay==='monthly'?'monthly':'end';
- return {r,term,int,total:A+int,paid:A,monthly:pay==='monthly'?Math.round(A*r/100/12):0,pay,man}}
+function depX(p){const d=S.dep,A=+d.amount||0;
+ if(p.kind==='acc')return {...depCalc(p,1),pay:'end',man:false};
+ if(p.kind==='demand'){const b=depCalc(p,0);return {...b,rEff:b.r,rPre:b.r,rMon:b.r,pay:'end',man:false,k:1}}
+ const st=pdate(d.date),day=d.unit==='d';
+ let term,T,dy;
+ if(day){dy=Math.max(1,Math.round(+d.days||0));term=monthsIn(st,dy);T=dy}else{term=Math.max(1,Math.round(+d.term||1));T=term*30;dy=depDays(term,st)}
+ const base=depCalc(p,Math.max(term,0)),man=d.rateM==='man',r=man?(+d.rate||0):(term<1?prodRate(p,0):base.r);
+ const ks=ipfOk(T),own=p.kind==='monthly';
+ let pay=d.pay==='pre'?'pre':d.pay==='monthly'&&(own||ks.length)?'monthly':'end';
+ const k=own?1:ks.includes(+d.ipf)?+d.ipf:(ks.length?ks[0]:1);
+ const rPre=bankPre(r,T),rMon=own?r:bankPer(r,T,k),rEff=pay==='pre'?rPre:pay==='monthly'?rMon:r;
+ const int=Math.round(A*rEff*dy/36500),per=pay==='monthly'?Math.round(A*rMon*30*k/36500):0;
+ const mat=new Date(st.getTime()+dy*864e5);
+ return {r,rPre,rMon,rEff,term,T,days:dy,day,k,ks,start:st,mat,int,total:A+int,paid:A,monthly:per,pay,man}}
 const baseRate=m=>{const rs=S.drates.filter(r=>+r.m<=m).sort((a,b)=>b.m-a.m);return rs.length?+rs[0].r||0:0};
 const prodRate=(p,m)=>p.kind==='fx'?Math.max(0,+p.fixR||0):Math.max(0,(p.kind==='demand'?baseRate(0):baseRate(m))+(+p.adj||0));
 const pTerms=p=>{if(p.terms)return String(p.terms).split(',').map(x=>+x).filter(x=>x>0);const lo=+p.tmin||1,hi=+p.tmax||999;return termsOf().filter(m=>m>=lo&&m<=hi)};
@@ -1206,8 +1240,8 @@ function bestTerm(months){const t=termsOf().filter(m=>m<=Math.max(1,months));ret
 function depCalc(p,term){
  const A=+S.dep.amount||0;
  if(p.kind==='acc'){const n=accN(p),Dm=+S.dep.monthly||0,r=prodRate(p,n);const int=Math.round(Dm*r/100/12*n*(n+1)/2);return {r,term:n,int,total:Dm*n+int,paid:Dm*n,monthly:0}}
- if(p.kind==='demand'){const m=Math.max(1,+S.dep.months||1),r=prodRate(p,0);const int=Math.round(A*r/100*m/12);return {r,term:m,int,total:A+int,paid:A,monthly:Math.round(A*r/100/12)}}
- const r=prodRate(p,term),int=Math.round(A*r/100*term/12);return {r,term,int,total:A+int,paid:A,monthly:p.kind==='monthly'?Math.round(A*r/100/12):0}}
+ if(p.kind==='demand'){const m=Math.max(1,+S.dep.months||1),r=prodRate(p,0);const int=Math.round(A*r*depDays(m)/36500);return {r,term:m,int,total:A+int,paid:A,monthly:Math.round(A*r/100/12)}}
+ const r=prodRate(p,term),dy=depDays(term),int=Math.round(A*r*dy/36500);return {r,term,days:dy,int,total:A+int,paid:A,monthly:p.kind==='monthly'?Math.round(A*r*30/36500):0}}
 function depRank(){
  const d=S.dep,A=+d.amount||0,mon=+d.months||0;
  return S.dprods.map(p=>{let s=0;const why=[];const term=isTermK(p.kind)?bestTermP(p,mon):0;const x=depCalc(p,term);
@@ -1249,7 +1283,19 @@ function calc(){
 const getK=k=>k.split('.').reduce((o,p)=>o==null?o:o[p],S);
 const setK=(k,v)=>{const ps=k.split('.');const last=ps.pop();let o=S;for(const p of ps){if(o[p]==null)o[p]={};o=o[p]}o[last]=v};
 function show(el,t,v){if(t==='b')el.checked=!!v;else if(t==='m')el.value=v||v===0?fmt(v):'';else if(t==='p')el.value=v===''||v==null?'':pc(v);else el.value=v??''}
-function fill(root=document){root.querySelectorAll('[data-k]').forEach(el=>{if(el===document.activeElement)return;show(el,el.dataset.t,getK(el.dataset.k))})}
+function fill(root=document){root.querySelectorAll('[data-k]').forEach(el=>{if(el===document.activeElement)return;show(el,el.dataset.t,getK(el.dataset.k))});cusFill()}
+// Ô tên khách: cá nhân chọn Ông/Bà + họ tên; doanh nghiệp để sẵn chữ "Công ty "
+const DN_PFX='Công ty ',SAL_RE=/^(ông|bà)(\s+|$)/i;let CUSSAL='Ông';
+const capSal=w=>w.toLowerCase()==='bà'?'Bà':'Ông';
+function cusCompose(){const i=$('#cusName');if(!i)return S.cus.name||'';const raw=i.value;
+ if(isDN())return raw.trim().toLowerCase()===DN_PFX.trim().toLowerCase()?'':raw;
+ const n=raw.trim();if(!n)return '';const m=n.match(SAL_RE);if(m){CUSSAL=capSal(m[1]);const sl=$('#cusSal');if(sl)sl.value=CUSSAL;return CUSSAL+' '+n.slice(m[0].length).trim()}
+ return CUSSAL+' '+n}
+function cusFill(){const i=$('#cusName'),sl=$('#cusSal');if(!i||!S||!S.cus)return;const dn=isDN();if(sl)sl.hidden=dn;
+ if(document.activeElement===i)return;const nm=S.cus.name||'';
+ if(dn){i.value=nm.trim()?nm:DN_PFX;return}
+ const m=nm.trim().match(SAL_RE);if(m){CUSSAL=capSal(m[1]);i.value=nm.trim().slice(m[0].length).trim()}else{i.value=nm;if(nm.trim())CUSSAL='Ông'}
+ if(sl&&document.activeElement!==sl)sl.value=CUSSAL}
 function readEl(el){const t=el.dataset.t,v=el.value;
  if(t==='b')return el.checked;
  if(t==='m')return +v.replace(/\D/g,'')||0;
@@ -1307,10 +1353,10 @@ function renderLoan(){
  $('#amtWords').textContent=words(L.amount);
  $('#ltv').textContent=+L.asset?'Tỷ lệ cho vay/TSBĐ: '+((+L.amount||0)/(+L.asset)*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%'+(prod().ltv?' (tối đa '+prod().ltv+'%)':''):'';
  $('#yrs').textContent=ym(rows.length)+(prod().max?' · tối đa '+ym(prod().max):'');
- {const sel=$('#baseRef'),opts=[['','Nhập số %'],['dep:6','Lãi suất tiết kiệm 6 tháng trả lãi sau'],['dep:12','Lãi suất tiết kiệm 12 tháng trả lãi sau'],['dep:36','Lãi suất tiết kiệm 36 tháng trả lãi sau'],['base','Lãi suất cơ sở']];
+ {const sel=$('#baseRef'),opts=[['','Nhập số %'],['dep:6','Lãi suất tiết kiệm 6 tháng trả lãi sau'],['dep:12','Lãi suất tiết kiệm 12 tháng trả lãi sau'],['dep:24','Lãi suất tiết kiệm 24 tháng trả lãi sau'],['base','Lãi suất tham chiếu']];
   const cur=S.loan.baseRef||'';if(sel.dataset.sig!==opts.map(o=>o[0]).join()){sel.innerHTML=opts.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('');sel.dataset.sig=opts.map(o=>o[0]).join()}
   if(document.activeElement!==sel)sel.value=cur;
-  $('#baseNumL').hidden=cur.startsWith('dep:');$('#baseNL').textContent=cur==='base'?'Lãi suất cơ sở hiện tại (%/năm)':'Lãi suất cơ sở (%/năm)'}
+  $('#baseNumL').hidden=cur.startsWith('dep:');$('#baseNL').textContent=cur==='base'?'Lãi suất tham chiếu hiện tại (%/năm)':'Lãi suất tham chiếu (%/năm)'}
  document.querySelectorAll('[data-grace]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.grace===(+S.loan.grace||0))));
  $('#pf').disabled=S.loan.method==='bullet';{const g=$('#grace');if(g){const l=g.closest('label');if(l)l.hidden=S.loan.method==='bullet'}}
  $('#floatTxt').textContent='Sau ưu đãi: '+floatTxt()+' (tham khảo).';
@@ -1319,7 +1365,8 @@ function renderLoan(){
  // tóm tắt trên các thẻ
  $('#lsLoan').textContent=`${tr(c.P)} · ${ym(rows.length)}`;
  $('#lsRate').textContent=R.tiers.map(t=>p2(t.r)+'%').join(' → ');
- $('#lsFee').textContent=tr(c.preT);
+ $('#lsFee').textContent=tr(c.preT)+(c.casa?' · CASA '+tr(c.casa):'');
+ {const m=S.fee.casaMode||'auto',e=$('#casa');if(m==='auto')S.fee.casa=c.casa;$('#casaL').hidden=m==='off';e.readOnly=m==='auto';if(m==='auto'&&document.activeElement!==e)e.value=fmt(c.casa);$('#casaT').textContent=m==='auto'?'Số dư CASA tự tính (đ)':'Số dư CASA nhập tay (đ)';$('#casaTxt').textContent=m==='auto'?'Trả cao nhất kỳ điều chỉnh '+fmt(Math.round(c.casaMax))+' đ/tháng; tối thiểu 10 triệu, làm tròn lên hàng triệu':'Khoản tiền khách duy trì trên tài khoản thanh toán, không tính vào chi phí vay'}
  $('#lsPp').textContent=pp?`Tháng ${pp.m}: phí ${tr(pp.fee)}`:'';
  $('#lsCost').textContent='Lãi '+tr(c.interest)+' · phí '+tr(c.fees);
  $('#lsCmp').textContent=terms.length+' mức thời hạn';
@@ -1337,7 +1384,7 @@ function renderLoan(){
   <h3 style="margin-top:16px">2. Phí trước khi giải ngân (dự kiến)</h3><table>
   ${c.pre.map(o=>`<tr><td>${esc(o[0])}</td><td>${fmt(o[1])}</td></tr>`).join('')||'<tr><td>Không có</td><td>0</td></tr>'}
   <tr class="t"><td>Tổng phí trước giải ngân (dự kiến)</td><td>${fmt(c.preT)} đ</td></tr></table>
-  ${c.insLater?`<table style="margin-top:8px"><tr><td>Bảo hiểm đóng tiếp các năm sau (${yrs-1} năm, dự kiến)</td><td>${fmt(c.insLater)}</td></tr></table>`:''}
+  ${c.insLater?`<table style="margin-top:8px"><tr><td>Bảo hiểm đóng tiếp các năm sau (${yrs-1} năm, dự kiến)</td><td>${fmt(c.insLater)}</td></tr></table>`:''}${c.casa?`<p style="margin:6px 0 0;font-size:12px">Số dư CASA khách duy trì trên tài khoản thanh toán (dự kiến): <b>${fmt(c.casa)} đ</b>. Đây là tiền của khách, không tính vào chi phí vay.</p>`:''}
   <table style="margin-top:12px;border-top:2px solid currentColor"><tr class="t"><td>Tổng chi phí vay (lãi + phí)</td><td>${fmt(c.total)} đ</td></tr>
   <tr class="t"><td>Tổng gốc + chi phí</td><td>${fmt(c.P+c.total)} đ</td></tr></table>`;
  $('#cmp').innerHTML=`<thead><tr><th>Thời hạn</th><th>Trả kỳ đầu</th><th>Tổng lãi</th></tr></thead><tbody>${terms.map(t=>`<tr class="click${t.m===rows.length?' on':''}" data-term="${t.m}"><td>${ym(t.m)}</td><td>${fmt(t.first)}</td><td>${tr(t.int)}</td></tr>`).join('')}</tbody>`;
@@ -1363,11 +1410,17 @@ function renderDep(){
   rs.innerHTML=`<option value="">${esc(o1)}</option><option value="man">Nhập tay</option>`;rs.value=d.rateM==='man'?'man':'';
   if(d.pid==='_c'&&d.rateM!=='man'){d.rateM='man';rs.value='man'}
   $('#dRateL').hidden=d.rateM!=='man';$('#dTermL').textContent=p.kind==='acc'?'Thời gian gửi (theo số tháng tích lũy)':'Thời gian gửi (tháng)';$('#dTermI').disabled=p.kind==='acc';
-  $('#dTermW').textContent=p.kind==='acc'?ym(x.term):ym(+d.term||0);$('#dPay').disabled=p.kind==='acc';
-  $('#dsInfo').textContent=`${tr(p.kind==='acc'?d.monthly:d.amount)} · ${ym(x.term)} · ${p2(x.r)}%`}
- $('#dLab').textContent=p.kind==='acc'?'Tiền lãi tích lũy dự kiến':x.pay==='monthly'?'Tiền lãi nhận mỗi tháng':'Tiền lãi dự kiến';
+  {const tk=isTermK(p.kind),dm=tk&&x.day;$('#dUnitL').hidden=!tk;$('#dTermBox').hidden=dm;$('#dDaysL').hidden=!dm;$('#dDateL').hidden=!tk;const di=$('#dDate');if(document.activeElement!==di&&!di.value)di.value=d.date||today();
+   if(tk)$('#dDaysW').textContent=dm?('Đáo hạn '+dstr(x.mat)+' · '+(x.term>=1?'áp lãi suất kỳ hạn '+x.term+' tháng':'dưới 1 tháng, áp lãi suất không kỳ hạn – nên nhập tay theo biểu')):'';
+   const own=p.kind==='monthly',ip=$('#dIpf');$('#dIpfL').hidden=!(tk&&!own&&x.pay==='monthly');const ks=x.ks||[],ipSig=ks.join();if(ip.dataset.sig!==ipSig){ip.innerHTML=ks.map(k=>`<option value="${k}">${k===1?'Hàng tháng':k===3?'3 tháng (hàng quý)':k===12?'12 tháng (hàng năm)':k+' tháng'}</option>`).join('');ip.dataset.sig=ipSig}if(document.activeElement!==ip)ip.value=String(x.k);
+   {const o=$('#dPay').querySelector('option[value=monthly]');if(o)o.disabled=tk&&!own&&!ks.length;if(o&&o.disabled&&d.pay==='monthly'){d.pay='end';$('#dPay').value='end'}}}
+  $('#dTermW').textContent=p.kind==='acc'?ym(x.term):(x.day?'':ym(+d.term||0)+(isTermK(p.kind)?' · đáo hạn '+dstr(x.mat)+' ('+x.days+' ngày)':''));$('#dPay').disabled=p.kind==='acc';
+  $('#dsInfo').textContent=`${tr(p.kind==='acc'?d.monthly:d.amount)} · ${dTermS(x)} · ${p2(x.rEff)}%`}
+ $('#dLab').textContent=p.kind==='acc'?'Tiền lãi tích lũy dự kiến':x.pay==='monthly'?'Tiền lãi nhận mỗi kỳ ('+perTxt(x.k)+')':x.pay==='pre'?'Tiền lãi nhận ngay khi gửi':'Tiền lãi dự kiến';
+ {const hid=p.kind==='acc'||p.kind==='demand';$('#dPreL').hidden=hid;if(!hid){const pm=x.pay,own=p.kind==='monthly',Tt=x.day?x.T+' ngày':x.term+' tháng × 30 ngày';$('#dPreT').textContent=pm==='pre'?'Lãi suất trả trước quy đổi (%/năm)':pm==='monthly'?(own?'Lãi suất trả lãi hàng tháng (%/năm)':'Lãi suất trả lãi định kỳ quy đổi (%/năm)'):'Lãi suất cuối kỳ (%/năm)';$('#dPre').value=p2(x.rEff);
+  $('#dPreW').textContent=pm==='pre'?'Theo bảng quy đổi của Ngân hàng, từ '+p2(x.r)+'%/năm cuối kỳ, T = '+Tt+': LS trả trước = LS cuối kỳ × 100 ÷ (100 + LS cuối kỳ × T ÷ 365), cắt 2 số lẻ':pm==='monthly'&&!own?'Theo bảng quy đổi của Ngân hàng, từ '+p2(x.r)+'%/năm cuối kỳ, T = '+Tt+', định kỳ k = '+x.k+' tháng: LS định kỳ = [(1 + LS cuối kỳ × T ÷ 36500)^(30k ÷ T) − 1] ÷ (30k) × 36500, cắt 2 số lẻ':pm==='monthly'?'Theo biểu lãi suất trả lãi hàng tháng của sản phẩm':'Lãi và gốc nhận một lần khi đến hạn; tiền lãi tính theo '+x.days+' ngày thực tế'}}
  $('#dVal').innerHTML=esc(fmt(x.pay==='monthly'?x.monthly:x.int))+' <u>đ</u>';
- $('#dSub').textContent=`${p.name} · ${p.kind==='acc'?x.term+' tháng góp':p.kind==='demand'?ym(x.term):'kỳ hạn '+x.term+' tháng'} · ${dRateTxt(p,x.r)} · ${p.kind==='acc'?'nhận về':'gốc + lãi'} ${fmt(x.total)} đ`;
+ $('#dSub').textContent=`${p.name} · ${p.kind==='acc'?x.term+' tháng góp':p.kind==='demand'?ym(x.term):'kỳ hạn '+dTermS(x)} · ${dRateTxt(p,x.rEff)} · ${p.kind==='acc'?'nhận về':'gốc + lãi'} ${fmt(x.total)} đ`;
  $('#dAmtW').textContent=words(d.amount);
  $('#dGoal').innerHTML=GOALS.map(g=>`<button type="button" data-goal="${g[0]}" aria-pressed="${d.goal===g[0]}">${g[1]}</button>`).join('');
  $('#dAccBox').style.display=ACCG.includes(d.goal)||p.kind==='acc'?'':'none';
@@ -1447,8 +1500,8 @@ function snapPick(k){const st={};PK[k].forEach(f=>st[f]=cpo(S[f]));return st}
 function withPick(pk,fn){const bk={};PK[pk.k].forEach(f=>{bk[f]=S[f];if(pk.st[f]!==undefined)S[f]=cpo(pk.st[f])});try{calc();return fn()}finally{PK[pk.k].forEach(f=>S[f]=bk[f]);calc()}}
 function migratePlan(){if(!Array.isArray(S.picks))S.picks=[];['dep','loan','card'].forEach(k=>{if(S.plan[k]===true){if(!S.picks.some(p=>p.k===k)){if(k==='card'&&!S.card.pid&&C)S.card.pid=C.sel.c.id;S.picks.push({k,id:'p'+Date.now()+k,st:snapPick(k)})}S.plan[k]=false}});if(S.plan.other===true){S.other.forEach(x=>{if(otype(x.type)||x.name)x.inPlan=1});S.plan.other=false}}
 function depItem(){const p=D.p,x=D.x,d=S.dep,acc=p.kind==='acc';
- const intT=x.pay==='monthly'?`${fmt(x.monthly)} đ/tháng (tổng ${fmt(x.int)} đ sau ${ym(x.term)})`:fmt(x.int)+' đ';
- return {k:'dep',t:'Tiền gửi',name:p.name,kv:[['Loại sản phẩm tiền gửi',p.name],['Số tiền gửi',acc?fmt(d.monthly)+' đ/tháng':fmt(d.amount)+' đ'],[acc?'Thời gian tích lũy':'Thời gian gửi',ym(x.term)],['Lãi suất áp dụng',p.kind==='fx'&&!x.r?'Theo biểu lãi suất ngoại tệ':p2(x.r)+'%/năm'],['Phương thức nhận lãi',depPayTxt(x.pay)],['Rút trước hạn',depEarlyTxt(d.early)],['Dự kiến tiền lãi nhận về',intT]],pts:lines(p.desc).slice(0,3)}}
+ const intT=x.pay==='monthly'?`khoảng ${fmt(x.monthly)} đ/${perTxt(x.k)} (tổng ${fmt(x.int)} đ sau ${dTermS(x)})`:x.pay==='pre'?fmt(x.int)+' đ, nhận ngay khi gửi':fmt(x.int)+' đ';
+ return {k:'dep',t:'Tiền gửi',name:p.name,kv:[['Loại sản phẩm tiền gửi',p.name],['Số tiền gửi',acc?fmt(d.monthly)+' đ/tháng':fmt(d.amount)+' đ'],[acc?'Thời gian tích lũy':'Thời gian gửi',acc?ym(x.term):dTermS(x)],...(isTermK(p.kind)?[['Ngày gửi – ngày đáo hạn',dstr(x.start)+' – '+dstr(x.mat)]]:[]),['Lãi suất áp dụng',p.kind==='fx'&&!x.r?'Theo biểu lãi suất ngoại tệ':p2(x.rEff)+'%/năm'+(acc||p.kind==='demand'?'':rTag(x))+(conv(p,x)?' (quy đổi từ '+p2(x.r)+'%/năm cuối kỳ)':'')],['Phương thức nhận lãi',depPayTxt(x.pay,x.k)],['Rút trước hạn',depEarlyTxt(d.early)],['Dự kiến tiền lãi nhận về',intT]],pts:lines(p.desc).slice(0,3)}}
 function loanPeaks(){const rows=R.rows,n=rows.length,rs=(S.rates||[]).filter(t=>+t.m>0),t1=rs.length?+rs[0].m:0,pe=rs.reduce((a,t)=>a+(+t.m||0),0);
  const mx=a=>a.length?Math.max(...a.map(r=>r.tot)):null;
  return {init:mx(rows.filter(r=>r.tot>0&&(!t1||r.k<=t1))),adj:pe&&pe<n?mx(rows.filter(r=>r.tot>0&&r.k>pe)):null,t1,pe}}
@@ -1457,7 +1510,7 @@ function loanItem(){const c=R.c,L=S.loan,n=R.rows.length,tf=R.tiers,f=tf[0],pk=l
  const yrs=Math.ceil(n/12),pp=S.prepay.slice(0,Math.max(1,yrs)),ppT=pp.every(v=>!+v)?'Miễn phí':pp.map((v,i)=>`${i===S.prepay.length-1&&S.prepay.length>1?'Từ năm '+(i+1):'Năm '+(i+1)}: ${pc(+v||0)}%`).join('; ');
  const fees=c.pre.length?[['Tổng phí trước giải ngân và phí khác (dự kiến)',fmt(c.preT)+' đ','fgrp'],...c.pre.map(o=>['– '+o[0],fmt(o[1])+' đ','sub'])]:[['Tổng phí trước giải ngân và phí khác (dự kiến)','Không có']];
  const peak=L.method==='bullet'?[['Tiền lãi mỗi kỳ cao nhất (ước tính)',fmt(Math.max(0,...R.rows.map(r=>+r.int||0)))+' đ'],['Kỳ cuối trả gốc và lãi (ước tính)',fmt(n?R.rows[n-1].tot:0)+' đ']]:[['Trả nợ '+unit+' cao nhất theo lãi suất kỳ đầu',pk.init!=null?fmt(pk.init)+' đ':'—']];if(L.method!=='bullet'&&pk.adj!=null)peak.push(['Trả nợ '+unit+' cao nhất theo lãi suất kỳ điều chỉnh (ước tính)',fmt(pk.adj)+' đ']);
- return {k:'loan',t:'Tiền vay',name:prod().name,kv:[['Số tiền vay',fmt(c.P)+' đ'],['Mục đích vay',(L.purpose||'').trim()||'—'],['Thời hạn vay',ym(n)],['Lãi suất kỳ đầu',r1],['Lãi suất kỳ điều chỉnh',adjTxt()],['Phí trả nợ trước hạn',ppT],...fees,['Kỳ hạn trả nợ',payTermTxt()],...peak,['Ngày giải ngân dự kiến',dstr(pdate(L.date))]],pts:lines(prod().hl).slice(0,2)}}
+ return {k:'loan',t:'Tiền vay',name:prod().name,kv:[['Số tiền vay',fmt(c.P)+' đ'],['Mục đích vay',(L.purpose||'').trim()||'—'],['Thời hạn vay',ym(n)],['Lãi suất kỳ đầu',r1],['Lãi suất kỳ điều chỉnh',adjTxt()],['Phí trả nợ trước hạn',ppT],...fees,...(c.casa?[['Số dư CASA duy trì (dự kiến)',fmt(c.casa)+' đ']]:[]),['Kỳ hạn trả nợ',payTermTxt()],...peak,['Ngày giải ngân dự kiến',dstr(pdate(L.date))]],pts:lines(prod().hl).slice(0,2)}}
 function cardItem(){const s=C.sel,c=s.c,pr=(S.card.promo||'').trim();
  const kv=[['Loại thẻ',CKN[c.kind||'credit']],...(hasLim(c)?[['Hạn mức thẻ đề nghị',fmt(cardLim())+' đ']]:[]),['Phí thường niên',feeTxt(cardFee())],...(pr?[['Chương trình ưu đãi',pr.replace(/\n+/g,'; ')]]:[]),...cardFeat(c,s)];
  return {k:'card',t:CKN[c.kind||'credit']||'Thẻ',name:c.name,kv,pts:lines(c.perks)}}
@@ -1560,7 +1613,7 @@ function renderPlan(){
 function renderMini(){
  const v=S.view;let h='';
  if(v==='loan')h=`Kỳ đầu <strong>${esc(tr(firstPay(R.rows).tot))}</strong><br>Lãi thực tế ${p2(R.c.apr)}%`;
- else if(v==='dep')h=`Lãi <strong>${esc(tr(D.x.int))}</strong><br>${p2(D.x.r)}%/năm`;
+ else if(v==='dep')h=`Lãi <strong>${esc(tr(D.x.int))}</strong><br>${p2(D.x.rEff)}%/năm`;
  $('#mini').innerHTML=h;
  const n=planCount(),i=$('#navCnt');i.hidden=!n;i.textContent=n}
 
@@ -1612,11 +1665,11 @@ function pPlan(){
 function pDep(){
  const d=S.dep,p=D.p,x=D.x,isTerm=isTermK(p.kind)&&p.kind!=='fx';
  return [`${head('Bảng lãi suất và tiền lãi tiền gửi',esc(S.cus.name||'')+' · số tiền '+fmt(d.amount)+' đồng · ngày '+dstr(new Date()))}
- <div class="kv"><div class="a"><small>Sản phẩm đề xuất</small><b style="font-size:16px">${esc(p.name)}</b></div><div><small>Lãi suất · ${p.kind==='acc'?x.term+' tháng góp':isTerm?'kỳ hạn '+x.term+' tháng':ym(x.term)}</small><b>${p2(x.r)}%/năm</b></div><div><small>${x.pay==='monthly'?'Lãi mỗi tháng':'Tiền lãi dự kiến'}</small><b>${fmt(x.pay==='monthly'?x.monthly:x.int)} đ</b></div></div>
+ <div class="kv"><div class="a"><small>Sản phẩm đề xuất</small><b style="font-size:16px">${esc(p.name)}</b></div><div><small>Lãi suất · ${p.kind==='acc'?x.term+' tháng góp':isTerm?'kỳ hạn '+x.term+' tháng':ym(x.term)}</small><b>${p2(x.rEff)}%/năm</b></div><div><small>${x.pay==='monthly'?'Lãi mỗi kỳ ('+perTxt(x.k)+')':x.pay==='pre'?'Lãi nhận ngay khi gửi':'Tiền lãi dự kiến'}</small><b>${fmt(x.pay==='monthly'?x.monthly:x.int)} đ</b></div></div>
  <h3>Tiền lãi theo kỳ hạn – ${esc(p.kind==='acc'||p.kind==='demand'?(S.dprods.find(q=>q.kind==='term')||p).name:p.name)}</h3>
- <table><tr><th>Kỳ hạn</th><th class="n">Lãi suất (%/năm)</th><th class="n">Tiền lãi (đ)</th><th class="n">Lãi mỗi tháng (đ)</th><th class="n">Gốc + lãi (đ)</th></tr>
- ${termsOf().map(m=>{const q=isTerm?p:(S.dprods.find(z=>z.kind==='term')||p);const y=depCalc(q,m);return `<tr${isTerm&&m===x.term?' class="hl"':''}><td>${m} tháng</td><td class="n">${p2(y.r)}</td><td class="n">${fmt(y.int)}</td><td class="n">${fmt(y.int/m)}</td><td class="n">${fmt(y.total)}</td></tr>`}).join('')}</table>
- <h3>Thông tin sản phẩm ${esc(p.name)}</h3><table class="tight">${[['Loại tiền',p.cur],['Số tiền gửi tối thiểu',+p.min?fmt(p.min)+' đ'+(p.kind==='acc'?'/lần':''):''],['Kỳ hạn',dTermTxt(p)],['Số tiền gửi',p.kind==='acc'?fmt(d.monthly)+' đ/tháng':fmt(d.amount)+' đ'],['Thời gian gửi',ym(x.term)],['Lãi suất áp dụng',p2(x.r)+'%/năm'+(x.man?' (nhập tay)':'')],['Phương thức nhận lãi',depPayTxt(x.pay)],['Rút trước hạn',depEarlyTxt(d.early)+(d.early!=='no'&&p.early?' – '+p.early:'')],['Dự kiến tiền lãi nhận về',x.pay==='monthly'?fmt(x.monthly)+' đ/tháng, tổng '+fmt(x.int)+' đ':fmt(x.int)+' đ'],['Kênh gửi',p.chan],['Hồ sơ',lines(p.docs).join('; ')]].filter(r=>r[1]).map(r=>`<tr><td style="width:34%">${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
+ <table><tr><th>Kỳ hạn</th><th class="n">Lãi suất${isTerm&&p.kind==='monthly'?'':' cuối kỳ'} (%/năm)</th>${x.pay==='end'||p.kind==='monthly'?'':`<th class="n">LS ${x.pay==='pre'?'trả trước':'định kỳ '+perTxt(x.k)} quy đổi (%/năm)</th>`}<th class="n">Tiền lãi cuối kỳ (đ)</th><th class="n">Lãi mỗi tháng (đ)</th><th class="n">Gốc + lãi (đ)</th></tr>
+ ${termsOf().map(m=>{const q=isTerm?p:(S.dprods.find(z=>z.kind==='term')||p);const y=depCalc(q,m);return `<tr${isTerm&&m===x.term?' class="hl"':''}><td>${m} tháng</td><td class="n">${p2(y.r)}</td>${x.pay==='end'||p.kind==='monthly'?'':`<td class="n">${p2(x.pay==='pre'?preRate(y.r,m):monRate(y.r,m,x.k))}</td>`}<td class="n">${fmt(y.int)}</td><td class="n">${fmt(y.int/m)}</td><td class="n">${fmt(y.total)}</td></tr>`}).join('')}</table>
+ <h3>Thông tin sản phẩm ${esc(p.name)}</h3><table class="tight">${[['Loại tiền',p.cur],['Số tiền gửi tối thiểu',+p.min?fmt(p.min)+' đ'+(p.kind==='acc'?'/lần':''):''],['Kỳ hạn',dTermTxt(p)],['Số tiền gửi',p.kind==='acc'?fmt(d.monthly)+' đ/tháng':fmt(d.amount)+' đ'],['Thời gian gửi',dTermS(x)+(isTermK(p.kind)?' ('+dstr(x.start)+' – '+dstr(x.mat)+')':'')],['Lãi suất áp dụng',p2(x.rEff)+'%/năm'+(p.kind==='acc'||p.kind==='demand'?'':rTag(x))+(x.man?' (nhập tay)':'')],['Quy đổi từ lãi suất cuối kỳ',conv(p,x)?p2(x.r)+'%/năm':''],['Phương thức nhận lãi',depPayTxt(x.pay,x.k)],['Rút trước hạn',depEarlyTxt(d.early)+(d.early!=='no'&&p.early?' – '+p.early:'')],['Dự kiến tiền lãi nhận về',x.pay==='monthly'?'khoảng '+fmt(x.monthly)+' đ/'+perTxt(x.k)+', tổng '+fmt(x.int)+' đ':x.pay==='pre'?fmt(x.int)+' đ, nhận ngay khi gửi':fmt(x.int)+' đ'],['Kênh gửi',p.chan],['Hồ sơ',lines(p.docs).join('; ')]].filter(r=>r[1]).map(r=>`<tr><td style="width:34%">${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
  <h3>Đặc điểm nổi bật</h3><ul style="margin:0;padding-left:18px">${lines(p.desc).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
  <h3>So sánh các sản phẩm tiền gửi</h3>
  <table class="tight"><tr><th>Sản phẩm</th><th>Đặc điểm</th><th class="n">Lãi suất</th><th class="n">Tiền lãi</th></tr>${D.rank.map(r=>`<tr${r.p.id===p.id?' class="hl"':''}><td>${esc(r.p.name)}</td><td>${esc(lines(r.p.desc)[0]||'')}</td><td class="n">${r.p.kind==="fx"&&!r.x.r?"Theo biểu":p2(r.x.r)+"%"}</td><td class="n">${fmt(r.x.int)}</td></tr>`).join('')}</table>
@@ -1648,13 +1701,13 @@ function pOffer(){
  <table class="tight"><tr><th>Thời hạn</th><th class="n">Trả kỳ đầu</th><th class="n">Trả kỳ cao nhất</th><th class="n">Tổng lãi dự kiến</th></tr>${R.terms.map(t=>`<tr${t.m===R.rows.length?' class="hl"':''}><td>${ym(t.m)}</td><td class="n">${fmt(t.first)}</td><td class="n">${fmt(t.max)}</td><td class="n">${fmt(t.int)}</td></tr>`).join('')}</table>
  <p style="font-size:12px;color:#444">* Lãi suất thả nổi tính theo mức tham khảo hiện tại và được điều chỉnh định kỳ theo quy định. ${+o.valid?'Ưu đãi áp dụng cho hồ sơ giải ngân đến hết ngày <b>'+dstr(vd)+'</b>.':''}</p>${sig()}`]}
 function pRates(){
- const rowsP=S.products.map(p=>{const t=(p.rates||[]).filter(x=>+x.m>0).map(x=>`${pc(x.r)}% (${x.m} tháng)`);return `<tr><td><b>${esc(p.name)}</b><br><span style="color:#555;font-size:11.5px">${esc(lines(p.hl).slice(0,2).join(' · '))}</span></td><td>${t.join('<br>')||'—'}</td><td class="n">${pc((+p.base||0)+(+p.margin||0))}%<br><span style="font-size:11px;color:#555">cơ sở + ${pc(p.margin)}%</span></td><td class="n">${ym(p.max)}</td></tr>`}).join('');
+ const rowsP=S.products.map(p=>{const t=(p.rates||[]).filter(x=>+x.m>0).map(x=>`${pc(x.r)}% (${x.m} tháng)`);return `<tr><td><b>${esc(p.name)}</b><br><span style="color:#555;font-size:11.5px">${esc(lines(p.hl).slice(0,2).join(' · '))}</span></td><td>${t.join('<br>')||'—'}</td><td class="n">${pc((+p.base||0)+(+p.margin||0))}%<br><span style="font-size:11px;color:#555">tham chiếu + ${pc(p.margin)}%</span></td><td class="n">${ym(p.max)}</td></tr>`}).join('');
  return [`${head('Biểu lãi suất cho vay '+SEGN[SEG].toLowerCase(),'Áp dụng từ ngày '+dstr(new Date()))}
  <table class="tight"><tr><th>Sản phẩm</th><th>Lãi suất ưu đãi</th><th class="n">Sau ưu đãi</th><th class="n">Thời hạn tối đa</th></tr>${rowsP}</table>
  <h3>Lãi suất tiền gửi tham khảo</h3>
  <table class="tight"><tr>${S.drates.map(r=>`<th class="n">${esc(r.l)}</th>`).join('')}</tr><tr>${S.drates.map(r=>`<td class="n">${p2(r.r)}%</td>`).join('')}</tr></table>
  <h3>Phương án vay đang tư vấn</h3>${rateTable()}
- <p style="font-size:12px;color:#444">Lãi suất sau ưu đãi = lãi suất cơ sở (tham khảo) + biên độ của từng sản phẩm. Biểu lãi suất có thể thay đổi; vui lòng liên hệ cán bộ tư vấn để được báo giá chính xác.</p>`]}
+ <p style="font-size:12px;color:#444">Lãi suất sau ưu đãi = lãi suất tham chiếu (tham khảo) + biên độ của từng sản phẩm. Biểu lãi suất có thể thay đổi; vui lòng liên hệ cán bộ tư vấn để được báo giá chính xác.</p>`]}
 function pCost(){
  const c=R.c,pp=R.pp,yrs=Math.ceil(R.rows.length/12);
  const parts=[['Gốc vay',c.P,'#c9d6d5'],['Lãi vay',c.interest,S.off.color],['Phí',c.fees,S.off.color2]],t=sum(parts,x=>x[1])||1;
@@ -1671,7 +1724,7 @@ function pCost(){
  <table class="tight"><tr><th>Khoản phí</th><th class="n">Số tiền (đ)</th></tr>
  ${c.pre.map(o=>`<tr><td>${esc(o[0])}</td><td class="n">${fmt(o[1])}</td></tr>`).join('')}
  <tr class="tt"><td>Tổng phí trước khi giải ngân (dự kiến)</td><td class="n">${fmt(c.preT)}</td></tr>
- ${c.insLater?`<tr><td>Bảo hiểm đóng tiếp các năm sau (${yrs-1} năm, dự kiến)</td><td class="n">${fmt(c.insLater)}</td></tr>`:''}</table>
+ ${c.insLater?`<tr><td>Bảo hiểm đóng tiếp các năm sau (${yrs-1} năm, dự kiến)</td><td class="n">${fmt(c.insLater)}</td></tr>`:''}</table>${c.casa?`<p style="margin:6px 0 0;font-size:12px">Số dư CASA khách duy trì trên tài khoản thanh toán (dự kiến): <b>${fmt(c.casa)} đ</b>. Đây là tiền của khách, không tính vào chi phí vay.</p>`:''}
  <table><tr class="hl"><td>Tổng chi phí vay (lãi + phí)</td><td class="n">${fmt(c.total)}</td></tr><tr class="hl"><td>Tổng số tiền phải trả (gốc + chi phí)</td><td class="n">${fmt(c.P+c.total)}</td></tr></table>
  <h3>3. Phí trả nợ trước hạn (dự kiến, tính trên dư nợ đầu năm)</h3>
  <table class="tight"><tr><th>Thời điểm</th><th class="n">Tỷ lệ phí</th><th class="n">Dư nợ ước tính</th><th class="n">Phí dự kiến</th></tr>${ppRows}</table>
@@ -1804,7 +1857,7 @@ function renderSet(){renderTpls();{const nm=(v,d,n)=>String(v||'').toLowerCase()
   <label class="l">Lợi ích nổi bật (mỗi dòng một ý)<textarea id="ph${i}" data-k="products.${i}.hl"></textarea></label>
   <label class="l">Hồ sơ cần chuẩn bị (mỗi dòng một ý)<textarea id="pd${i}" data-k="products.${i}.docs"></textarea></label>
  </div>
- <p class="hint">Lãi suất: ${(p.rates||[]).map(t=>pc(t.r)+'% × '+t.m+' tháng').join(', ')||'—'}; sau đó cơ sở + ${pc(p.margin)}%. Thời hạn mặc định ${p.months} tháng.</p>
+ <p class="hint">Lãi suất: ${(p.rates||[]).map(t=>pc(t.r)+'% × '+t.m+' tháng').join(', ')||'—'}; sau đó tham chiếu + ${pc(p.margin)}%. Thời hạn mặc định ${p.months} tháng.</p>
  <div class="btns">${p.id===S.pid?`<button class="btn p" type="button" data-snap="${i}">Lưu cấu hình hiện tại</button>`:`<button class="btn" type="button" data-use="${esc(p.id)}">Chọn sản phẩm này</button>`}${S.products.length>1?`<button class="btn" type="button" data-delp="${i}">Xóa</button>`:''}</div></details>`).join('');
  fill($('#v-set'))}
 let SAVED=[],ADATA=null,admTop='acc',BK=null;
@@ -1924,11 +1977,11 @@ async function makeXLSX(scope){
    txt('Lưu ý',x.warn);txt('Ghi chú',x.note);
    body(ws,s,ws.lastRow.number,2);for(let r=s;r<=ws.lastRow.number;r++)[1,2].forEach(c=>{ws.getCell(r,c).alignment={...(ws.getCell(r,c).alignment||{}),vertical:'top',wrapText:true}})})}
  // Tiền gửi
- each('dep',sf=>{ws=wb.addWorksheet('Tiền gửi'+sf,{views:[{showGridLines:false}]});ws.columns=[{width:34},{width:16},{width:18},{width:18},{width:20}];title(ws,'LÃI SUẤT VÀ TIỀN LÃI TIỀN GỬI',5);
+ each('dep',sf=>{ws=wb.addWorksheet('Tiền gửi'+sf,{views:[{showGridLines:false}]});ws.columns=[{width:34},{width:16},{width:18},{width:18},{width:20},{width:20},{width:22}];title(ws,'LÃI SUẤT VÀ TIỀN LÃI TIỀN GỬI',7);
  ws.addRow([]);depItem().kv.forEach(k=>{const r=ws.addRow([k[0],k[1]]);r.getCell(2).alignment={wrapText:true}});ws.addRow([]);
  const dpTerm=['term','monthly','flex'].includes(D.p.kind)?D.p:(S.dprods.find(z=>z.kind==='term')||D.p);
- h=ws.addRow(['Kỳ hạn – '+dpTerm.name,'Lãi suất (%/năm)','Tiền lãi (đ)','Lãi/tháng (đ)','Gốc + lãi (đ)']);hdr(h);s=h.number+1;
- termsOf().forEach(m=>{const y=depCalc(dpTerm,m);const r=ws.addRow([m+' tháng',y.r,y.int,Math.round(y.int/m),y.total]);r.getCell(2).numFmt=P;[3,4,5].forEach(i=>r.getCell(i).numFmt=M);if(dpTerm===D.p&&m===D.x.term)hl(r)});body(ws,s,s+termsOf().length-1,5);
+ h=ws.addRow(['Kỳ hạn – '+dpTerm.name,'Lãi suất cuối kỳ (%/năm)','Tiền lãi (đ)','Lãi/tháng (đ)','Gốc + lãi (đ)','LS trả trước quy đổi (%/năm)','LS hàng tháng quy đổi (%/năm)']);hdr(h);s=h.number+1;
+ termsOf().forEach(m=>{const y=depCalc(dpTerm,m);const r=ws.addRow([m+' tháng',y.r,y.int,Math.round(y.int/m),y.total,{formula:`ROUNDDOWN(B${h.number+1+termsOf().indexOf(m)}*100/(100+B${h.number+1+termsOf().indexOf(m)}*${m}*30/365),2)`,result:preRate(y.r,m)},(m>1?{formula:`ROUNDDOWN(((B${h.number+1+termsOf().indexOf(m)}*${m}*30/36500+1)^(1/${m})-1)/30*36500,2)`,result:monRate(y.r,m)}:'—')]);r.getCell(2).numFmt=P;r.getCell(6).numFmt=P;r.getCell(7).numFmt=P;[3,4,5].forEach(i=>r.getCell(i).numFmt=M);if(dpTerm===D.p&&m===D.x.term)hl(r)});body(ws,s,s+termsOf().length-1,7);
  ws.addRow([]);h=ws.addRow(['Sản phẩm','Lãi suất (%/năm)','Tiền lãi (đ)','Nhận về (đ)','Kỳ hạn/tháng']);hdr(h);s=h.number+1;
  D.rank.forEach(r=>{const x=ws.addRow([r.p.name,r.x.r,r.x.int,r.x.total,r.x.term]);x.getCell(2).numFmt=P;[3,4].forEach(i=>x.getCell(i).numFmt=M);if(r.p.id===D.p.id)hl(x)});body(ws,s,s+D.rank.length-1,5);
  });
@@ -1963,6 +2016,7 @@ async function makeXLSX(scope){
  c.pre.forEach(o=>ws.addRow([o[0],'',o[1]]).getCell(3).numFmt=M);
  const tF=ws.addRow(['Tổng phí trước khi giải ngân (dự kiến)','',c.pre.length?{formula:`SUM(C${s0}:C${s0+c.pre.length-1})`,result:c.preT}:0]);tF.getCell(3).numFmt=M;body(ws,s0,s0+c.pre.length,3);hl(tF);
  if(c.insLater)ws.addRow(['Bảo hiểm đóng tiếp các năm sau (dự kiến)','',c.insLater]).getCell(3).numFmt=M;
+ if(c.casa)ws.addRow(['Số dư CASA duy trì (dự kiến, không tính vào chi phí)','',c.casa]).getCell(3).numFmt=M;
  ws.addRow([]);const t1=ws.addRow(['Tổng chi phí vay (lãi + phí)','',c.total]);t1.getCell(3).numFmt=M;
  const t2=ws.addRow(['Tổng gốc + chi phí','',c.P+c.total]);t2.getCell(3).numFmt=M;
  const t3=ws.addRow(['Lãi suất thực tế APR (%/năm)','',+c.apr.toFixed(2)]);t3.getCell(3).numFmt=P;[t1,t2,t3].forEach(hl);
@@ -1988,7 +2042,7 @@ async function makeXLSX(scope){
  const buf=await wb.xlsx.writeBuffer();return new Blob([buf])}
 function saveOw(){const n=$('#owName').value.trim().replace(/\s+/g,' '),ph=$('#owPhone').value.trim(),t=$('#owTitle').value.trim(),E=$('#owErr');
  if(n.split(' ').length<2)return E.textContent='Nhập đầy đủ họ và tên';if(ph.replace(/\D/g,'').length<8)return E.textContent='Nhập số điện thoại liên hệ';
- E.textContent='';OFFSKIP=null;S.off.name=n;S.off.phone=ph;if(t)S.off.title=t;flush();fill();render();toast('Đã lưu thông tin cán bộ, tài liệu đã cập nhật')}
+ E.textContent='';OFFSKIP=null;S.off.name=n;S.off.phone=ph;if(t){S.off.title=t;S.off.tEd=1}flush();fill();render();toast('Đã lưu thông tin cán bộ, tài liệu đã cập nhật')}
 async function doExport(kind,scope){if(!offOk()){go('docs');setTimeout(()=>{const w=$('#offWarn');if(w){w.hidden=false;w.scrollIntoView({block:'center',behavior:'smooth'});$('#owName').focus()}},150);return toast('Nhập họ tên, điện thoại cán bộ trước khi tải tài liệu')}
 
  if(!dl){toast('Tải file chỉ dùng được khi mở trang trong Claude bằng tài khoản có quyền');return}
@@ -2015,13 +2069,13 @@ function go(v){if(!TITLES[v])v='home';let toDocs=false;if(v==='docs'){v='plan';t
  fill($('#v-'+v));render();scrollTo(0,0)}
 function applyProduct(id){const p=S.products.find(x=>x.id===id);if(!p)return;S.pid=id;const op=S.loan.purpose;if(!op||op==='Mua căn hộ để ở'||Object.values(PURP).includes(op))S.loan.purpose=PURP[p.id]||'';
  Object.assign(S.loan,{months:p.months,method:p.method});S.rates=JSON.parse(JSON.stringify(p.rates||[]));S.base=p.base;S.margin=p.margin;
- Object.assign(S.fee,{insType:p.insType||'loan',accFee:+p.accFee||0,insLoan:p.insLoan,insLoanMode:p.insLoanMode,insAsset:p.insAsset,appraisal:p.appraisal});
+ Object.assign(S.fee,{insType:p.insType||'acc',accFee:+p.accFee||0,insLoan:p.insLoan,insLoanMode:p.insLoanMode,insAsset:p.insAsset,appraisal:p.appraisal});
  ['notaryAuto','registry','release'].forEach(k=>{if(p[k]!=null)S.fee[k]=p[k]});if(p.notaryAuto===false&&p.registry===0)S.fee.notary=0;
  if(!(+p.ltv))S.loan.asset=0;S.prepay=[...(p.prepay||[0])];
  renderChips();renderTiers();fill();render()}
-function snapProduct(p){Object.assign(p,{months:+S.loan.months,method:S.loan.method,rates:JSON.parse(JSON.stringify(S.rates)),base:S.base,margin:S.margin,insType:S.fee.insType||'loan',accFee:+S.fee.accFee||0,insLoan:S.fee.insLoan,insLoanMode:S.fee.insLoanMode,insAsset:S.fee.insAsset,appraisal:S.fee.appraisal,notaryAuto:S.fee.notaryAuto,registry:S.fee.registry,release:S.fee.release,prepay:[...S.prepay]})}
+function snapProduct(p){Object.assign(p,{months:+S.loan.months,method:S.loan.method,rates:JSON.parse(JSON.stringify(S.rates)),base:S.base,margin:S.margin,insType:S.fee.insType||'acc',accFee:+S.fee.accFee||0,insLoan:S.fee.insLoan,insLoanMode:S.fee.insLoanMode,insAsset:S.fee.insAsset,appraisal:S.fee.appraisal,notaryAuto:S.fee.notaryAuto,registry:S.fee.registry,release:S.fee.release,prepay:[...S.prepay]})}
 
-document.addEventListener('input',e=>{const el=e.target;if(el.id==='sq')return renderSaved();if(el.id==='cFee'){const v=el.value.replace(/\D/g,'');S.card.feeM=v===''?'':+v;if(v!=='')el.value=fmt(+v);save();return later()}if(el.id==='adQ')return renderAdData();if(el.id==='rpQ')return renderReport();if(!el.dataset||!el.dataset.k)return;if(el.dataset.t==='m')liveMoney(el);setK(el.dataset.k,readEl(el));
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='cusSal'){CUSSAL=el.value;if(($('#cusName')?.value||'').trim())S.cus.name=cusCompose();return later()}if(el.id==='cusName'){if(isDN()&&el.value===''){el.value=DN_PFX;try{el.setSelectionRange(DN_PFX.length,DN_PFX.length)}catch(x){}}S.cus.name=cusCompose();return later()}if(el.id==='sq')return renderSaved();if(el.id==='cFee'){const v=el.value.replace(/\D/g,'');S.card.feeM=v===''?'':+v;if(v!=='')el.value=fmt(+v);save();return later()}if(el.id==='adQ')return renderAdData();if(el.id==='rpQ')return renderReport();if(!el.dataset||!el.dataset.k)return;if(el.dataset.t==='m')liveMoney(el);setK(el.dataset.k,readEl(el));
  if(/^products\.\d+\.name$/.test(el.dataset.k))renderChips();
  if(el.dataset.k==='fee.notaryAuto'&&!el.checked)S.fee.notary=R.c.notary;
  if(el.dataset.k==='dep.months')S.dep.term=bestTerm(+S.dep.months||0);
@@ -2141,6 +2195,12 @@ const ro=new ResizeObserver(zoomPv);ro.observe($('#pv'));
 addEventListener('claude:export',e=>{if(!R)return;e.detail.setRows('#sch',R.rows.map(r=>({'Kỳ':String(r.k),'Ngày trả':dstr(r.d),'Dư nợ đầu kỳ':fmt(r.beg),'Gốc':fmt(r.pr),'Lãi':fmt(r.int),'Tổng trả':fmt(r.tot),'Lãi suất':pc(r.R)+'%'})))});
 
 /* ================= TÀI KHOẢN ================= */
+const DFULL={'Phòng KHCN':'Phòng Khách hàng cá nhân','Phòng KHDN 1':'Phòng Khách hàng doanh nghiệp 1','Phòng KHDN 2':'Phòng Khách hàng doanh nghiệp 2'};
+const fullDept=d=>DFULL[d]||String(d||'').replace(/^Phòng GD /,'Phòng giao dịch ');
+function autoOff(x){if(!x||!x.id||!x.name)return;S.off.name=x.name;
+ if(!S.off.bEd&&DEPTS.includes(x.dept))S.off.branch=fullDept(x.dept);
+ if(!S.off.tEd){if(x.pos==='tp')S.off.title='Trưởng phòng';if(x.pos==='bgd')S.off.title='Ban Giám đốc'}}
+document.addEventListener('input',e=>{const i=e.target&&e.target.id;if(!S||!S.off)return;if(i==='oBranch')S.off.bEd=1;if(i==='oTitle')S.off.tEd=1});
 const DEPTS=['Phòng KHCN','Phòng GD Tao Đàn','Phòng GD Bắc Hải','Phòng GD Pasteur','Phòng KHDN 1','Phòng KHDN 2'];
 const ADMIN='dungnm',ADMIN_DEF='000000',ADMIN_RESET='041183',SESS='bhtd-session-v1';
 let cMoreOpen=false,PEND=null,RST={},SES=null,db=null,usr=null,uid=null,ACC={},APV={},admTab='pending',pfmt='pdf',admSubs=null;
@@ -2168,25 +2228,25 @@ function lock(on){document.body.classList.toggle('locked',on);$('#auth').classLi
 function setSession(x){SES=x;const rm=!!($('#lgRem')?$('#lgRem').checked:REM());try{localStorage.setItem('bhtd-rem',rm?'1':'0');if(x&&x.u)localStorage.setItem('bhtd-lastu',String(x.u).toLowerCase());(rm?localStorage:sessionStorage).setItem(SESS,JSON.stringify(x));(rm?sessionStorage:localStorage).removeItem(SESS)}catch(e){}
  let st0=null;try{st0=JSON.parse(localStorage.getItem(stKey())||'null')}catch(e){}
  S=st0&&st0.loan?merge(st0):freshFrom(S);S.view='home';SAVED=[];ADATA=null;RDATA=null;renderChips();renderTiers();fill();lock(false);loadSaved();
- if(x.id&&x.name){S.off.name=x.name;if(DEPTS.includes(x.dept))S.off.branch=x.dept;if(x.pos==='tp')S.off.title='Trưởng phòng';if(x.pos==='bgd')S.off.title='Ban Giám đốc'}
+ autoOff(x);
  if(x.role==='admin')watchAdmin();go('home')}
 const INC=u=>{const t=isDN()?'nguồn trả nợ':'thu nhập';return u?t[0].toUpperCase()+t.slice(1):t};
 function setLab(id,t){const e=$('#'+id);if(!e)return;const n=[...e.childNodes].find(x=>x.nodeType===3);if(n)n.nodeValue=t;else e.prepend(t)}
 function segUI(){const dn=isDN();$$('[data-seg]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.seg===SEG)));
  document.body.dataset.seg=SEG;setLab('hCusL',dn?'Doanh nghiệp đang tư vấn':'Khách hàng đang tư vấn');setLab('cusNameL',dn?'Doanh nghiệp đang tư vấn':'Khách hàng đang tư vấn');
- {const c=$('#cusName');if(c)c.placeholder=dn?'Tên doanh nghiệp':'Họ tên khách hàng'}
+ {const c=$('#cusName');if(c)c.placeholder=dn?'Tên doanh nghiệp':'Họ tên khách hàng';cusFill()}
  setLab('nIncL',dn?'Nguồn trả nợ bình quân hàng tháng (đ)':'Thu nhập ròng hàng tháng (đ)');setLab('cIncL',dn?'Doanh thu bình quân hàng tháng (đ)':'Thu nhập hàng tháng (đ)');
  setLab('oDtiL',dn?'Tỷ lệ trả nợ/nguồn trả nợ tối đa (%)':'Tỷ lệ trả nợ/thu nhập tối đa (%)');
  $$('#cKind [data-ckind]').forEach(b=>b.hidden=dn&&!['credit','debit'].includes(b.dataset.ckind));
  const tx=(id,a,b)=>{const e=$('#'+id);if(e)e.textContent=dn?b:a};tx('oEx','chuyển tiền du học, bảo hiểm, thu đổi ngoại tệ','bảo lãnh, L/C, thu hộ, chi lương, ngân hàng số');
  tx('paDep','Tại quầy, Online (Smart Banking), tích lũy','Có kỳ hạn, thanh toán, ký quỹ, chuyên dùng');tx('paLoan','Mua nhà, mua xe, tiêu dùng, kinh doanh…','Vốn lưu động, dự án, tài sản cố định, tài trợ thương mại…');tx('paOther','Chuyển tiền, ngoại tệ, bảo hiểm, thuê két…','Bảo lãnh, L/C, thu hộ, chi lương, ngân hàng số…')}
-function offFromSes(){const x=SES;if(!x)return;if(x.id&&x.name){S.off.name=x.name;if(DEPTS.includes(x.dept))S.off.branch=x.dept;if(x.pos==='tp')S.off.title='Trưởng phòng';if(x.pos==='bgd')S.off.title='Ban Giám đốc'}}
+function offFromSes(){const x=SES;if(!x)return;autoOff(x);}
 let segBusy=false;
 async function setSeg(sg,quiet){sg=sg==='dn'?'dn':'cn';if(sg===SEG||segBusy)return;segBusy=true;
  try{flush();clearTimeout(autoT);if(SES&&!S.recRO&&(S.cus.name||'').trim()&&cusSig()!==autoSig){try{await saveRecord({silent:1})}catch(e){}}try{await saveQ}catch(e){}flush();
   const off={...S.off};SEG=sg;try{localStorage.setItem('bhtd-seg',sg)}catch(e){}segCat();
   let st0=null;try{st0=JSON.parse(localStorage.getItem(stKey())||'null')}catch(e){}
-  const keep=['bank','branch','name','phone','email','color','color2','valid'];
+  const keep=['bank','branch','name','phone','email','color','color2','valid','bEd','tEd'];if(off.tEd)keep.push('title');
   S=st0&&st0.loan?merge(st0):freshFrom(null);keep.forEach(k=>{if(off[k]!=null)S.off[k]=off[k]});if(!(st0&&st0.loan))offFromSes();
   S.view='home';S.recRO='';SAVED=[];RDATA=null;autoSig=cusSig();cusPrev=null;
   renderChips();renderTiers();fill();buildOther();segUI();go('home');loadSaved();flush();
