@@ -348,6 +348,7 @@ input,select,textarea{border-radius:12px}
   <label class="chk rem"><input type="checkbox" id="lgRem" checked> Ghi nhớ đăng nhập trên máy này</label>
   <p class="err" id="lgErr" role="alert"></p>
   <button class="btn y" type="submit" id="lgBtn">Đăng nhập</button>
+  <div class="ybox" id="lgRcv" hidden style="margin-top:12px;text-align:left"><b>Quên mật khẩu quản trị?</b><br><small>Bạn đã nhập sai 3 lần. Dùng mã phục hồi để đặt mật khẩu mới.</small><button class="btn p" type="button" id="toRcv" style="width:100%;margin-top:8px">Nhập mã phục hồi</button></div>
  </form>
  <form id="fReg" novalidate hidden>
   <h2>Đăng ký tài khoản</h2>
@@ -375,6 +376,15 @@ input,select,textarea{border-radius:12px}
   <label class="l">Nhập lại mật khẩu mới<input id="chP2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
   <p class="err" id="chErr" role="alert"></p>
   <button class="btn y" type="submit" id="chBtn">Lưu và tiếp tục</button>
+ </form>
+ <form id="fRcv" novalidate hidden>
+  <h2>Đặt lại mật khẩu quản trị</h2>
+  <p class="note" style="margin:0">Tài khoản: <b>dungnm</b></p>
+  <label class="l">Mã phục hồi<input id="rcC" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"><em>Mã mặc định hoặc mã bạn đã đổi trong mục Quản trị</em></label>
+  <label class="l">Mật khẩu mới (6 chữ số)<input id="rcP" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+  <label class="l">Nhập lại mật khẩu mới<input id="rcP2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+  <p class="err" id="rcErr" role="alert"></p>
+  <button class="btn y" type="submit" id="rcBtn">Đặt mật khẩu mới và đăng nhập</button>
  </form>
  <div class="sw" id="swReg">Chưa có tài khoản? <button type="button" id="toReg">Đăng ký</button><br><button type="button" id="toForgot">Quên mật khẩu?</button></div>
  <div class="sw" id="swLogin" hidden><span id="swTxt">Đã có tài khoản?</span> <button type="button" id="toLogin">Đăng nhập</button></div>
@@ -647,6 +657,15 @@ input,select,textarea{border-radius:12px}
    </div>
    <p class="err" id="admErr" role="alert"></p>
    <div class="btns"><button class="btn p" type="button" id="admSave">Lưu mật khẩu</button></div>
+  </div></details>
+  <details class="acc" id="admRcvBox" style="margin-top:10px"><summary><b>Mã phục hồi mật khẩu quản trị chính</b></summary><div class="in">
+   <p class="note" id="rcvSt" style="margin:0 0 8px">Mã dùng khi quên mật khẩu quản trị: nhập sai mật khẩu 3 lần sẽ hiện ô nhập mã. Mã được lưu kín, không ai đọc được.</p>
+   <div class="g">
+    <label class="l">Mã phục hồi mới (8–40 ký tự, không dấu cách)<input id="rcvN" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <label class="l">Nhập lại mã<input id="rcvN2" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+   </div>
+   <p class="err" id="rcvErr" role="alert"></p>
+   <div class="btns"><button class="btn p" type="button" id="rcvSave">Lưu mã phục hồi</button></div>
   </div></details>
  </section>
  <section id="admData" hidden>
@@ -2202,7 +2221,8 @@ function autoOff(x){if(!x||!x.id||!x.name)return;S.off.name=x.name;
  if(!S.off.tEd){if(x.pos==='tp')S.off.title='Trưởng phòng';if(x.pos==='bgd')S.off.title='Ban Giám đốc'}}
 document.addEventListener('input',e=>{const i=e.target&&e.target.id;if(!S||!S.off)return;if(i==='oBranch')S.off.bEd=1;if(i==='oTitle')S.off.tEd=1});
 const DEPTS=['Phòng KHCN','Phòng GD Tao Đàn','Phòng GD Bắc Hải','Phòng GD Pasteur','Phòng KHDN 1','Phòng KHDN 2'];
-const ADMIN='dungnm',ADMIN_DEF='000000',ADMIN_RESET='041183',SESS='bhtd-session-v1';
+const ADMIN='dungnm',ADMIN_DEF='000000',SESS='bhtd-session-v1';
+const RCV_DEF_H=''; // bản Firebase: mã kiểm tra trên máy chủ (firestore.rules) // băm SHA-256 của mã phục hồi mặc định
 let cMoreOpen=false,PEND=null,RST={},SES=null,db=null,usr=null,uid=null,ACC={},APV={},admTab='pending',pfmt='pdf',admSubs=null;
 const REM=()=>{try{return localStorage.getItem('bhtd-rem')!=='0'}catch(e){return true}};
 try{SES=JSON.parse(localStorage.getItem(SESS)||sessionStorage.getItem(SESS)||'null')}catch(e){}
@@ -2221,11 +2241,11 @@ const canReport=()=>!!SES&&(isAdm()||['tp','bgd'].includes(SES.pos));
 const NOPERM='tài khoản của bạn không có quyền thao tác này hoặc mất kết nối mạng';
 const accByName=u=>Object.entries(ACC).find(([id,a])=>a.username===u);
 function needChange(sess,msg){PEND=sess;authMode('change');PEND=sess;$('#chMsg').textContent=msg}
-function authMode(m){if(m==='login'){try{const r=$('#lgRem');if(r)r.checked=REM();const lu=$('#lgU');if(lu&&!lu.value)lu.value=localStorage.getItem('bhtd-lastu')||''}catch(e){}}$('#fLogin').hidden=m!=='login';$('#fReg').hidden=m!=='reg';$('#fForgot').hidden=m!=='forgot';$('#fChange').hidden=m!=='change';$('#swReg').hidden=m!=='login';$('#swLogin').hidden=m==='login';$('#swTxt').textContent=m==='reg'?'Đã có tài khoản?':'Quay lại';
- ['lgErr','rgErr','fgErr','chErr'].forEach(i=>{$('#'+i).textContent='';$('#'+i).className='err'});if(m!=='change')PEND=null;
- const f={login:$('#lgU').value?'#lgP':'#lgU',reg:'#rgN',forgot:'#fgU',change:'#chP'}[m];try{$(f).focus()}catch(e){}}
+function authMode(m){if(m==='login'){try{const r=$('#lgRem');if(r)r.checked=REM();const lu=$('#lgU');if(lu&&!lu.value)lu.value=localStorage.getItem('bhtd-lastu')||''}catch(e){}}$('#fLogin').hidden=m!=='login';$('#fReg').hidden=m!=='reg';$('#fForgot').hidden=m!=='forgot';$('#fChange').hidden=m!=='change';$('#fRcv').hidden=m!=='rcv';$('#swReg').hidden=m!=='login';$('#swLogin').hidden=m==='login';$('#swTxt').textContent=m==='reg'?'Đã có tài khoản?':'Quay lại';
+ ['lgErr','rgErr','fgErr','chErr','rcErr'].forEach(i=>{$('#'+i).textContent='';$('#'+i).className='err'});if(m!=='change')PEND=null;
+ const f={login:$('#lgU').value?'#lgP':'#lgU',reg:'#rgN',forgot:'#fgU',change:'#chP',rcv:'#rcC'}[m];if(m==='login')rcvUI();try{$(f).focus()}catch(e){}}
 function lock(on){document.body.classList.toggle('locked',on);$('#auth').classList.toggle('on',on)}
-function setSession(x){SES=x;const rm=!!($('#lgRem')?$('#lgRem').checked:REM());try{localStorage.setItem('bhtd-rem',rm?'1':'0');if(x&&x.u)localStorage.setItem('bhtd-lastu',String(x.u).toLowerCase());(rm?localStorage:sessionStorage).setItem(SESS,JSON.stringify(x));(rm?sessionStorage:localStorage).removeItem(SESS)}catch(e){}
+function setSession(x){SES=x;if(x&&x.pos==='main')admFailClear();const rm=!!($('#lgRem')?$('#lgRem').checked:REM());try{localStorage.setItem('bhtd-rem',rm?'1':'0');if(x&&x.u)localStorage.setItem('bhtd-lastu',String(x.u).toLowerCase());(rm?localStorage:sessionStorage).setItem(SESS,JSON.stringify(x));(rm?sessionStorage:localStorage).removeItem(SESS)}catch(e){}
  let st0=null;try{st0=JSON.parse(localStorage.getItem(stKey())||'null')}catch(e){}
  S=st0&&st0.loan?merge(st0):freshFrom(S);S.view='home';SAVED=[];ADATA=null;RDATA=null;renderChips();renderTiers();fill();lock(false);loadSaved();
  autoOff(x);
@@ -2261,14 +2281,9 @@ async function doLogin(){
  try{
   const d=await dbWait();
   if(u===ADMIN){const sess={u:'Dungnm',role:'admin',pos:'main',name:'Dungnm',at:Date.now()};
-   if(p===ADMIN_RESET){
-    if(!d)throw 'Không kết nối được dữ liệu tài khoản.';
-    try{const salt=rnd();await d.doc('config/admin').set({salt,hash:await hashPin(ADMIN_DEF,salt),mustChange:true,at:Date.now()})}
-    catch(e){throw 'Mật khẩu khôi phục chỉ dùng được trên tài khoản Claude của chủ trang'}
-    return needChange(sess,'Mật khẩu quản trị đã đặt lại về 000000. Hãy đặt mật khẩu mới để tiếp tục.')}
    let ok=p===ADMIN_DEF,must=true;
    if(d){const sn=await d.doc('config/admin').get();if(sn.exists){const x=sn.data();ok=(await hashPin(p,x.salt))===x.hash;must=!!x.mustChange}}
-   if(!ok)throw 'Sai mật khẩu';
+   if(!ok)throw admFailMsg();
    if(must||p===ADMIN_DEF)return needChange(sess,'Bạn đang dùng mật khẩu mặc định 000000. Hãy đặt mật khẩu mới để tiếp tục.');
    return setSession(sess)}
   if(!d)throw 'Không kết nối được dữ liệu tài khoản. Hãy mở trang trong Claude khi đã đăng nhập.';
@@ -2303,7 +2318,7 @@ async function doRegister(){
 async function doChange(){
  const a=$('#chP').value.trim(),b=$('#chP2').value.trim(),E=$('#chErr'),btn=$('#chBtn'),P=PEND;
  if(!P){authMode('login');return}
- const bad=!/^\d{6}$/.test(a)?'Mật khẩu gồm đúng 6 chữ số':a!==b?'Hai lần nhập không khớp':a===ADMIN_DEF?'Không dùng lại mật khẩu mặc định 000000':P.role==='admin'&&a===ADMIN_RESET?'Không dùng mật khẩu khôi phục làm mật khẩu chính':'';
+ const bad=!/^\d{6}$/.test(a)?'Mật khẩu gồm đúng 6 chữ số':a!==b?'Hai lần nhập không khớp':a===ADMIN_DEF?'Không dùng lại mật khẩu mặc định 000000':'';
  if(bad)return E.textContent=bad;
  btn.disabled=true;E.textContent='';
  try{const d=await dbWait();if(!d)throw 'Không kết nối được dữ liệu tài khoản.';const salt=rnd(),hash=await hashPin(a,salt);
@@ -2345,7 +2360,7 @@ async function renderAdmin(){
  const rows=Object.entries(ACC).filter(([id,a])=>statusOf(id,a)===admTab).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
  $('#admList').innerHTML=rows.length?rows.map(([id,a])=>{const t=new Date(+a.createdAt||0);return `<div class="acct"><div><b>${esc(a.fullName)}</b><small>${esc(a.username)} · <b style="display:inline;color:var(--tl)">${POS[posOf(a)]}</b> · ${esc(a.dept)} · đăng ký ${dstr(t)} ${pad(t.getHours())}:${pad(t.getMinutes())}</small></div>
   ${posOf(a)==='qt'&&!isMain()?'<small style="flex-basis:100%">Chỉ quản trị chính Dungnm duyệt tài khoản quản trị.</small>':`${admTab!=='approved'?`<button class="btn p" type="button" data-ok="${esc(id)}">Xác nhận</button>`:''}${admTab==='pending'?`<button class="btn" type="button" data-no="${esc(id)}">Từ chối</button>`:''}${admTab==='approved'?`<button class="btn" type="button" data-rs="${esc(id)}">Đặt lại MK</button><button class="btn" type="button" data-no="${esc(id)}">Khóa</button>`:''}`}${admTab==='rejected'?`<button class="btn" type="button" data-rm="${esc(id)}">Xóa</button>`:''}</div>`}).join(''):`<p class="empty">${db?'Không có tài khoản nào ở mục này.':'Không kết nối được dữ liệu tài khoản.'}</p>`;}
- $('#admPwBox').hidden=!isMain();const own=usr?await usr.isOwner():false;
+ $('#admPwBox').hidden=!isMain();$('#admRcvBox').hidden=!isMain();const own=usr?await usr.isOwner():false;
  $('#admNote').textContent=own?({acc:'Tài khoản mới chỉ đăng nhập được sau khi bạn bấm Xác nhận.',data:'Hồ sơ khách hàng của tất cả cán bộ. Mỗi cán bộ chỉ thấy hồ sơ của chính mình.',bk:'Nên tải bản sao lưu định kỳ và cất ở nơi an toàn.'})[admTop]:'Để duyệt tài khoản, lưu thiết lập chung, xóa hồ sơ và khôi phục dữ liệu, tài khoản Claude của bạn cần quyền Biên tập (Editor) trên trang. Nếu chưa có, các thao tác này sẽ báo không lưu được.'}
 const accOf=u=>{const m=accByName(String(u||'').toLowerCase());return m?m[1].fullName+' ('+m[1].username+' · '+m[1].dept+')':String(u).toLowerCase()===ADMIN?'Quản trị viên':String(u||'')};
 let RDATA=null,ACCALL=null;
@@ -2411,7 +2426,7 @@ async function admSet(id,status){const a=ACC[id];
 async function admRemove(id){try{await db.doc('accounts/'+id).delete();toast('Đã xóa đăng ký')}catch(e){toast('Không xóa được: '+NOPERM)}}
 async function admSave(){const a=$('#admP').value.trim(),b=$('#admP2').value.trim(),E=$('#admErr');E.className='err';
  if(!/^\d{6}$/.test(a))return E.textContent='Mật khẩu gồm đúng 6 chữ số';if(a!==b)return E.textContent='Hai lần nhập không khớp';
- if(a===ADMIN_RESET)return E.textContent='Không dùng mật khẩu khôi phục làm mật khẩu chính';if(a===ADMIN_DEF)return E.textContent='Không dùng mật khẩu mặc định 000000';
+ if(a===ADMIN_DEF)return E.textContent='Không dùng mật khẩu mặc định 000000';
  try{const salt=rnd();await db.doc('config/admin').set({salt,hash:await hashPin(a,salt),mustChange:false,at:Date.now()});$('#admP').value=$('#admP2').value='';E.className='ok';E.textContent='Đã đổi mật khẩu quản trị'}catch(e){E.textContent='Không lưu được: '+NOPERM}}
 $('#rgR').addEventListener('change',()=>{$('#rgDL').hidden=['bgd','qt'].includes($('#rgR').value)});
 $('#rgD').innerHTML='<option value="">Chọn phòng</option>'+DEPTS.map(d=>`<option>${d}</option>`).join('');
@@ -2419,6 +2434,40 @@ $('#fLogin').addEventListener('submit',e=>{e.preventDefault();doLogin()});
 $('#fReg').addEventListener('submit',e=>{e.preventDefault();doRegister()});
 $('#fForgot').addEventListener('submit',e=>{e.preventDefault();doForgot()});
 $('#fChange').addEventListener('submit',e=>{e.preventDefault();doChange()});
+$('#fRcv').addEventListener('submit',e=>{e.preventDefault();doRecover()});
+$('#toRcv').addEventListener('click',()=>authMode('rcv'));
+$('#lgU').addEventListener('input',()=>rcvUI());$('#lgU').addEventListener('change',()=>rcvUI());window.addEventListener('load',()=>setTimeout(rcvUI,0));window.addEventListener('pageshow',()=>setTimeout(rcvUI,0));
+$('#rcvSave').addEventListener('click',()=>rcvSave());
+$('#admRcvBox').addEventListener('toggle',e=>{if(e.target.open)rcvStatus()});
+/* ===== Mã phục hồi mật khẩu quản trị chính: sai mật khẩu 3 lần thì hiện ô nhập mã ===== */
+function admFails(){try{return +localStorage.getItem('bhtd-adm-fail')||0}catch(e){return 0}}
+function rcvUI(){const b=document.getElementById('lgRcv'),u=document.getElementById('lgU');if(!b||!u)return;b.hidden=!((u.value||'').trim().toLowerCase()===ADMIN&&admFails()>=3)}
+function admFailMsg(){const n=admFails()+1;try{localStorage.setItem('bhtd-adm-fail',String(n))}catch(e){}rcvUI();
+ return n>=3?'Sai mật khẩu quản trị '+n+' lần.':n===2?'Sai mật khẩu quản trị (lần 2/3). Sai thêm 1 lần sẽ mở chức năng đặt lại bằng mã phục hồi.':'Sai mật khẩu quản trị (lần 1/3).'}
+function admFailClear(){try{localStorage.removeItem('bhtd-adm-fail')}catch(e){}rcvUI()}
+function rcvCheck(){const c=$('#rcC').value.trim(),a=$('#rcP').value.trim(),b=$('#rcP2').value.trim();
+ return {c,a,bad:!c?'Nhập mã phục hồi':!/^\d{6}$/.test(a)?'Mật khẩu mới gồm đúng 6 chữ số':a!==b?'Hai lần nhập mật khẩu không khớp':a===ADMIN_DEF?'Không dùng mật khẩu mặc định 000000':''}}
+function rcvDone(){['rcC','rcP','rcP2','lgP'].forEach(i=>$('#'+i).value='');setSession({u:'Dungnm',role:'admin',pos:'main',name:'Dungnm',at:Date.now()});toast('Đã đặt mật khẩu quản trị mới')}
+async function doRecover(){const {c,a,bad}=rcvCheck(),E=$('#rcErr'),btn=$('#rcBtn');E.className='err';if(bad)return E.textContent=bad;
+ btn.disabled=true;E.textContent='';
+ try{const d=await dbWait();if(!d)throw 'Không kết nối được dữ liệu tài khoản.';
+  let h=RCV_DEF_H;try{const k=await d.doc('config/rcv').get();if(k.exists&&k.data().h)h=k.data().h}catch(e){}
+  if(!h||(await sha(c))!==h)throw 'Mã phục hồi không đúng';
+  try{const salt=rnd();await d.doc('config/admin').set({salt,hash:await hashPin(a,salt),mustChange:false,at:Date.now()})}
+  catch(e){throw 'Mã phục hồi chỉ dùng được trên tài khoản Claude của chủ trang'}
+  rcvDone()}
+ catch(e){E.textContent=typeof e==='string'?e:'Không đặt lại được mật khẩu'}
+ finally{btn.disabled=false}}
+var RCV_DOC='config/rcv';
+async function rcvStatus(){const t=$('#rcvSt');if(!t||!db)return;
+ try{const k=await db.doc(RCV_DOC).get();const x=k.exists?k.data():null;
+  t.innerHTML=x&&x.h?'Trạng thái: <b>Đang dùng mã riêng</b>'+(x.at?' (đổi ngày '+dstr(new Date(+x.at))+')':'')+'. Nhập sai mật khẩu 3 lần sẽ hiện ô nhập mã.':'Trạng thái: <b>Đang dùng mã mặc định</b>. Nên đổi sang mã riêng, dài 12 ký tự trở lên, có chữ và số.'}
+ catch(e){}}
+async function rcvSave(){const a=$('#rcvN').value.trim(),b=$('#rcvN2').value.trim(),E=$('#rcvErr');E.className='err';
+ if(!/^\S{8,40}$/.test(a))return E.textContent='Mã gồm 8–40 ký tự, không có dấu cách';if(a!==b)return E.textContent='Hai lần nhập không khớp';
+ if(/^\d{6}$/.test(a))return E.textContent='Không dùng mã giống mật khẩu 6 số';
+ try{await db.doc(RCV_DOC).set({h:await sha(a),at:Date.now()});$('#rcvN').value=$('#rcvN2').value='';E.className='ok';E.textContent='Đã lưu mã phục hồi mới. Hãy ghi nhớ mã này.';rcvStatus()}
+ catch(e){E.textContent='Không lưu được: '+NOPERM}}
 async function recheck(){if(!SES||!SES.id)return;const d=await dbWait();if(!d||!SES)return;
  try{const [a,ap]=await Promise.all([d.doc('accounts/'+SES.id).get(),d.doc('approvals/'+SES.id).get()]);
   if(!a.metadata.fromCache&&!ap.metadata.fromCache){APV[SES.id]=ap.exists?ap.data():null;if(!a.exists||statusOf(SES.id,a.data())!=='approved'){logout();$('#lgErr').textContent='Tài khoản đã bị khóa hoặc chưa được duyệt.'}}}catch(e){}}
@@ -2436,7 +2485,6 @@ if(FBM){
   if(!/^\d{6}$/.test(p))return $('#lgErr').textContent='Mật khẩu gồm đúng 6 chữ số';
   btn.disabled=true;$('#lgErr').textContent='';
   try{const d=await dbWait();if(!d)throw 'Không kết nối được máy chủ dữ liệu.';
-   if(u===ADMIN&&p===ADMIN_RESET)throw 'Bản này không dùng mã khôi phục. Xem mục "Quên mật khẩu quản trị chính" trong hướng dẫn cài đặt.';
    try{const PS=firebase.auth.Auth.Persistence;await F.auth.setPersistence($('#lgRem')&&!$('#lgRem').checked?PS.SESSION:PS.LOCAL)}catch(e){}
    const ns=await d.doc('names/'+u).get(),nm=ns.exists?ns.data():null;
    if(!nm){
@@ -2449,7 +2497,7 @@ if(FBM){
    if(nm.reset&&p===ADMIN_DEF){
     try{await F.auth.signInWithEmailAndPassword(em,p)}catch(e){if(ferr(e))throw ferr(e);try{await F.auth.createUserWithEmailAndPassword(em,p)}catch(x){throw fail(x,'Không đặt lại được mật khẩu, thử lại sau')}}
     await d.doc('names/'+u).update({reset:false})}
-   else{try{await F.auth.signInWithEmailAndPassword(em,p)}catch(e){throw fail(e,'Sai tên đăng nhập hoặc mật khẩu')}}
+   else{try{await F.auth.signInWithEmailAndPassword(em,p)}catch(e){if(u===ADMIN&&!ferr(e))throw admFailMsg();throw fail(e,'Sai tên đăng nhập hoặc mật khẩu')}}
    uid=u;
    if(u===ADMIN){if(p===ADMIN_DEF)return needChange(MAIN(),'Bạn đang dùng mật khẩu mặc định 000000. Hãy đặt mật khẩu mới để tiếp tục.');return setSession(MAIN())}
    const [as,ap]=await Promise.all([d.doc('accounts/'+u).get(),d.doc('approvals/'+u).get()]);
@@ -2494,6 +2542,20 @@ if(FBM){
    try{await d.doc('resets/'+u).set({username:u,fullName:n.slice(0,80),at:Date.now()})}catch(e){throw fail(e,'Không gửi được yêu cầu, kiểm tra lại tên đăng nhập')}
    $('#fgU').value=$('#fgN').value='';authMode('login');$('#lgU').value=u;$('#lgErr').className='ok';$('#lgErr').textContent='Đã gửi yêu cầu. Khi quản trị viên đồng ý, đăng nhập bằng 000000 rồi đặt mật khẩu mới.'}
   catch(e){E.textContent=fail(e,'Không gửi được yêu cầu')}
+  finally{btn.disabled=false}};
+ RCV_DOC='rcv/key';
+ doRecover=async function(){const {c,a,bad}=rcvCheck(),E=$('#rcErr'),btn=$('#rcBtn');E.className='err';if(bad)return E.textContent=bad;
+  btn.disabled=true;E.textContent='';
+  try{const d=await dbWait();if(!d)throw 'Không kết nối được máy chủ dữ liệu.';
+   const ns=await d.doc('names/'+ADMIN).get();if(!ns.exists)throw 'Tài khoản quản trị chưa khởi tạo. Đăng nhập dungnm với mật khẩu 000000 để bắt đầu.';
+   const n=tok();let cred;
+   try{cred=await F.auth.createUserWithEmailAndPassword(EM(ADMIN,n),a)}catch(e){throw fail(e,'Không đặt lại được, thử lại sau')}
+   try{const bt=F.fs.batch();bt.set(F.fs.doc('rcvtry/'+n),{c,at:Date.now()});bt.update(F.fs.doc('names/'+ADMIN),{n,reset:false});await bt.commit()}
+   catch(e){try{await cred.user.delete()}catch(x){}try{await F.auth.signOut()}catch(x){}
+    throw e&&e.code==='permission-denied'?'Mã phục hồi không đúng':fail(e,'Không đặt lại được, thử lại sau')}
+   try{await d.doc('rcvtry/'+n).delete()}catch(e){}
+   uid=ADMIN;rcvDone()}
+  catch(e){E.textContent=fail(e,'Không đặt lại được mật khẩu')}
   finally{btn.disabled=false}};
  admResetPw=async function(accId,reqId){
   try{await db.doc('names/'+accId).update({n:tok(),reset:true});if(reqId)try{await db.doc('resets/'+reqId).delete()}catch(e){}toast('Đã đặt lại. Cán bộ đăng nhập bằng 000000 rồi đặt mật khẩu mới')}
